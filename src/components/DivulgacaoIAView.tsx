@@ -43,8 +43,8 @@ export function DivulgacaoIAView({ initialProduct, onOpenVideoCreator, defaultSu
       </nav>
 
       {tab === "automatica" && (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)]">
-          <CampaignProductPicker products={available} selectedProduct={product} disabled={busy} onSelect={setProductId} />
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <CampaignProductPicker products={available} selectedProduct={product} disabled={busy} onSelect={item => setProductId(item.id)} />
           <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="campaign-title">
             <h2 id="campaign-title" className="mb-3 text-xl font-semibold text-slate-900">Preparar divulgação</h2>
             <CampaignPreparation key={product.id} product={product} onBusyChange={setBusy} />
