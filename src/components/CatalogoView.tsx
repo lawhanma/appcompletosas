@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../brand";
 import {useCloudAccount} from "../context/CloudAccount";
 import {UpgradePlanModal} from "./UpgradePlanModal";
 import {LockKeyhole} from "lucide-react";
@@ -130,7 +131,7 @@ export const CatalogoView: React.FC<CatalogoViewProps> = ({
           </div>
 
           <button onClick={handleOpenMiningMode} className="w-full rounded-2xl bg-[#121212] border border-orange-500/20 p-6 sm:p-8 text-left text-white flex items-center justify-between gap-4 group">
-            <div><span className="text-[10px] uppercase tracking-[0.22em] text-orange-400 font-semibold">Seleção especial ShopGO</span><h2 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight">BLACK <span className="text-orange-400">FRIDAY</span></h2><p className="mt-3 text-sm text-slate-300">Encontre seu próximo produto para divulgar.</p></div>
+            <div><span className="text-[10px] uppercase tracking-[0.22em] text-orange-400 font-semibold">Seleção especial {BRAND_NAME}</span><h2 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight">BLACK <span className="text-orange-400">FRIDAY</span></h2><p className="mt-3 text-sm text-slate-300">Encontre seu próximo produto para divulgar.</p></div>
             <ArrowRight className="h-7 w-7 text-orange-400 shrink-0 group-hover:translate-x-1 transition-transform" />
           </button>
           {/* Supplier Cards List */}
@@ -165,7 +166,7 @@ export const CatalogoView: React.FC<CatalogoViewProps> = ({
                       {/* Supplier Name and Cadastrado Pill */}
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-display text-sm sm:text-base font-semibold text-slate-900 group-hover:text-[#EE4D2D] transition-colors leading-tight">
-                          {isFree && supplier.category===freeCategory?'Seleção ShopGO · Gratuito':supplier.name}{isFree&&supplier.category!==freeCategory&&<LockKeyhole className="inline ml-2 h-4 w-4 text-slate-400"/>}
+                          {isFree && supplier.category===freeCategory?`Seleção ${BRAND_NAME} · Gratuito`:supplier.name}{isFree&&supplier.category!==freeCategory&&<LockKeyhole className="inline ml-2 h-4 w-4 text-slate-400"/>}
                         </h3>
 
                         {isCadastrado ? (
@@ -299,7 +300,7 @@ export const CatalogoView: React.FC<CatalogoViewProps> = ({
               <div aria-hidden="true" className="absolute -right-16 -top-24 h-80 w-80 rounded-full bg-orange-600/20 blur-3xl" />
               <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-7">
                 <div className="max-w-xl">
-                  <span className="text-[10px] font-semibold tracking-[0.24em] uppercase text-orange-400">ShopGO / Seleção especial</span>
+                  <span className="text-[10px] font-semibold tracking-[0.24em] uppercase text-orange-400">{BRAND_NAME} / Seleção especial</span>
                   <h3 className="mt-3 text-4xl sm:text-5xl font-black tracking-tight leading-none">BLACK <span className="text-orange-400">FRIDAY</span></h3>
                   <p className="mt-4 text-sm text-slate-300 leading-relaxed">Produtos em destaque. Sua próxima campanha começa aqui.</p>
                   <p className="mt-2 text-xs text-slate-400">Escolha um produto, prepare seu vídeo e divulgue com seu link de afiliado.</p>

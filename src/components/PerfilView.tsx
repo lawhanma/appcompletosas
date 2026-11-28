@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../brand";
 import React, { useState, useEffect } from "react";
 import { useFinancial } from "../context/FinancialContext";
 import { internalDb } from "../utils/internalDb";
@@ -211,7 +212,7 @@ export const PerfilView: React.FC = () => {
         <div>
           <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-white/10 text-white text-[10px] font-semibold uppercase tracking-wider mb-2 border border-white/15">
             <Sparkles className="w-3 h-3 text-orange-400" />
-            {isVip ? `PLANO ATIVO: SHOP GO PRO VIP (${userCode || "123456"})` : `PLANO ATIVO: SHOP GO STANDARD (${userCode || "101190"})`}
+            {isVip ? `PLANO ATIVO: ${BRAND_NAME} PRO VIP (${userCode || "123456"})` : `PLANO ATIVO: ${BRAND_NAME} STANDARD (${userCode || "101190"})`}
           </div>
           <h2 className="text-base sm:text-lg font-semibold text-white">
             {isVip ? "Acesso Ilimitado à IA, Robôs de Divulgação e Fornecedores" : "Plano Afiliado Iniciante Shopee & TikTok Shop"}

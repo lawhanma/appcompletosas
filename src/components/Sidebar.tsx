@@ -2,7 +2,8 @@ import {useOrdersAdmin} from "../hooks/useManualOrders";
 import {ClipboardList} from "lucide-react";
 import React from "react";
 import { NavTab } from "../types";
-import { ShopNextLogo } from "./ShopNextLogo";
+import { ShopSellLogo } from "./ShopSellLogo";
+import { BRAND_NAME } from "../brand";
 import { useFinancial } from "../context/FinancialContext";
 import { 
   LayoutGrid, 
@@ -54,16 +55,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
     >
       {/* Top Brand Section */}
       <div>
-        <div className="h-14 flex items-center px-4.5 border-b border-slate-200/60">
-          {collapsed ? (
-            <div className="mx-auto cursor-pointer" onClick={() => onSelectTab("catalogo")} title="Shop GO">
-              <ShopNextLogo size="sm" className="scale-95" />
-            </div>
-          ) : (
-            <div className="cursor-pointer" onClick={() => onSelectTab("catalogo")}>
-              <ShopNextLogo size="sm" />
-            </div>
-          )}
+        <div className={`flex h-14 items-center border-b border-slate-200/60 ${collapsed ? "justify-center" : "px-4.5"}`}>
+          <button
+            type="button"
+            aria-label={`Abrir o catálogo da ${BRAND_NAME}`}
+            onClick={() => onSelectTab("catalogo")}
+            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-orange-600"
+          >
+            <ShopSellLogo iconOnly={collapsed} />
+          </button>
         </div>
 
         {/* Navigation Items */}

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../brand";
 import { ArrowRight, Check, CheckCircle2, Copy, Flame, PackageSearch, Share2, Sparkles, Trophy } from "lucide-react";
 import { useDailyMissions } from "../context/DailyMissions";
 import type { NavTab } from "../types";
@@ -17,7 +18,7 @@ type Mission = {
 export function DailyMissionsView({ onNavigate }: { onNavigate: (tab: NavTab, subTab?: Mission["subTab"]) => void }) {
   const { progress, record } = useDailyMissions();
   const missions: Mission[] = [
-    { id: "visit", title: "Check-in diário", description: "Acesse sua conta ShopGO.", current: 1, target: 1, points: 10, icon: Flame, tab: "dashboard" },
+    { id: "visit", title: "Check-in diário", description: `Acesse sua conta da ${BRAND_NAME}.`, current: 1, target: 1, points: 10, icon: Flame, tab: "dashboard" },
     { id: "products", title: "Explore o catálogo", description: "Abra os detalhes de 3 produtos diferentes.", current: progress.products.length, target: 3, points: 30, icon: PackageSearch, tab: "catalogo" },
     { id: "links", title: "Separe seus links", description: "Copie o link de 2 produtos diferentes.", current: progress.links.length, target: 2, points: 30, icon: Copy, tab: "catalogo" },
     { id: "campaign", title: "Prepare uma divulgação", description: "Gere o texto da oferta com seu link de afiliado.", current: progress.campaigns.length, target: 1, points: 50, icon: Sparkles, tab: "divulgacao", subTab: "automatica" },

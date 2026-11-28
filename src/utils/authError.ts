@@ -1,7 +1,8 @@
+import { BRAND_NAME } from "../brand";
 export function authErrorMessage(error: {code?: string; status?: number}, registering: boolean): string {
   switch (error.code) {
     case 'user_already_exists':
-    case 'email_exists': return 'Este e-mail já tem uma conta no ShopGO. Clique em Entrar e use a senha criada no primeiro cadastro.';
+    case 'email_exists': return `Este e-mail já tem uma conta na ${BRAND_NAME}. Clique em Entrar e use a senha criada no primeiro cadastro.`;
     case 'invalid_credentials': return 'E-mail ou senha incorretos. Use a senha criada no seu primeiro cadastro; o código de compra não é a senha.';
     case 'email_not_confirmed': return 'Seu e-mail ainda precisa de confirmação. Entre em contato com o suporte para verificar seu acesso.';
     case 'weak_password': return 'Escolha uma senha com pelo menos 8 caracteres. Evite senhas comuns ou fáceis de adivinhar.';

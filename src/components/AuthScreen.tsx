@@ -1,5 +1,6 @@
+import { BRAND_NAME, DEFAULT_AFFILIATE_NAME } from "../brand";
 import React, { useState, useEffect, useRef } from "react";
-import { ShopNextLogo } from "./ShopNextLogo";
+import { ShopSellLogo } from "./ShopSellLogo";
 import { internalDb, ALLOWED_CODES } from "../utils/internalDb";
 import { supabase } from "../lib/supabase";
 import { authErrorMessage } from "../utils/authError";
@@ -116,7 +117,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
     setTimeout(() => {
       setIsLoading(false);
       // Salva usuário, dados completos do lead e sessão no banco interno resiliente
-      const finalName = name.trim() || (isRegisterMode ? "Novo Afiliado" : "Afiliado Shop GO");
+      const finalName = name.trim() || (isRegisterMode ? "Novo Afiliado" : DEFAULT_AFFILIATE_NAME);
       const finalPhone = phone.trim();
 
       internalDb.saveUser({
@@ -144,7 +145,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
         {/* Brand Header */}
         <div className="text-center mb-6">
           <div className="inline-flex justify-center mb-3">
-            <ShopNextLogo size="md" />
+            <ShopSellLogo size="lg" />
           </div>
           <h1 className="text-xl font-bold text-slate-900 tracking-tight font-display">
             {isRegisterMode ? "Criar Conta de Acesso" : "Acesso à Plataforma"}
@@ -300,7 +301,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
                 </div>
 
                 <p className="text-[11px] text-slate-500 leading-snug">
-                  Insira o código de compra recebido na aquisição do Shop GO para liberar seu acesso à ferramenta.
+                  Insira o código de compra da {BRAND_NAME} para liberar seu acesso.
                 </p>
 
                 <div className="mt-1">
@@ -329,7 +330,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
                 <span>{supabase ? 'Conectando…' : 'Validando Código de Compra…'}</span>
               ) : (
                 <>
-                  <span>{isRegisterMode ? (supabase ? "Criar conta" : "Concluir Cadastro e Acessar") : "Acessar Plataforma Shop GO"}</span>
+                  <span>{isRegisterMode ? (supabase ? "Criar conta" : "Concluir Cadastro e Acessar") : `Acessar a ${BRAND_NAME}`}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </>
               )}

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../brand";
 import {WithdrawalAnticipation} from './WithdrawalAnticipation';
 import {usePromotionRewards} from '../context/PromotionRewards';
 import {useCloudAccount} from '../context/CloudAccount';
@@ -69,7 +70,7 @@ const LegacyFinanceiroView: React.FC = () => {
     try {
       if(!rewards)throw new Error('Entre na sua conta para solicitar o saque.');
       await rewards.withdraw(crypto.randomUUID(),Math.round(amountNum*100),pixKey.trim());
-      setSuccessMessage('Solicitação registrada. A equipe ShopGO fará o pagamento após conferir o saldo.');setWithdrawAmount('');
+      setSuccessMessage(`Solicitação registrada. A equipe da ${BRAND_NAME} fará o pagamento após conferir o saldo.`);setWithdrawAmount('');
     } catch(e) {setSuccessMessage((e as Error).message);}
     finally {setIsProcessing(false);}
 
@@ -208,7 +209,7 @@ const LegacyFinanceiroView: React.FC = () => {
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <h3 className="font-semibold text-slate-900 text-sm">
-                  Regra de Liberação para Saque Shop GO & Shopee
+                  Regra de liberação para saque na {BRAND_NAME} e na Shopee
                 </h3>
                 <span className="text-[10px] font-medium px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">
                   Política de Afiliados
@@ -287,7 +288,7 @@ const LegacyFinanceiroView: React.FC = () => {
           </div>
         </div>
 
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">Saque mínimo de <strong>R$ 150</strong>, sem prazo de espera. A solicitação é conferida e paga pela equipe ShopGO.</div>
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">Saque mínimo de <strong>R$ 150</strong>, sem prazo de espera. A solicitação é conferida e paga pela equipe da {BRAND_NAME}.</div>
 
         {/* Form Fields */}
         <form onSubmit={handleWithdrawClick} className="space-y-4 pt-1">

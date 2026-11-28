@@ -1,3 +1,4 @@
+import { DEFAULT_AFFILIATE_NAME } from "./brand";
 import {AppErrorBoundary} from "./components/AppErrorBoundary";
 import {PromotionRewardsProvider} from './context/PromotionRewards';
 import React, { useState, useEffect, lazy, Suspense } from "react";
@@ -94,7 +95,7 @@ function AppContent() {
           internalDb.saveSession({
             userEmail: email,
             purchaseCode: finalCode,
-            name: name || "Afiliado Shop GO",
+            name: name || DEFAULT_AFFILIATE_NAME,
             phone: phone || "",
             authenticated: true
           });

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../brand";
 import {useCloudAccount} from '../context/CloudAccount';
 import {useChannelConnections,ChannelType,ConnectionsStore} from '../hooks/useChannelConnections';
 import React, { useState } from "react";
@@ -45,7 +46,7 @@ const CHANNELS: Record<ChannelType, ChannelConfig> = {
     warningText: "Salve os dados da sua conta Shopee para encontrá-los sempre que voltar.",
     buttonLabel: "SALVAR CONTA SHOPEE",
     platformName: "Shopee Open Platform",
-    securityText: "Nome e e-mail ficam salvos na sua conta ShopGO. Esse cadastro não autoriza acesso à plataforma nem sincroniza vendas automaticamente.",
+    securityText: `Nome e e-mail ficam salvos na sua conta da ${BRAND_NAME}. Esse cadastro não autoriza acesso à plataforma nem sincroniza vendas automaticamente.`,
     defaultName: "Minha Loja Shopee"
   },
   tiktok: {
@@ -57,7 +58,7 @@ const CHANNELS: Record<ChannelType, ChannelConfig> = {
     warningText: "Salve os dados da sua conta TikTok Shop para encontrá-los sempre que voltar.",
     buttonLabel: "SALVAR CONTA TIKTOK SHOP",
     platformName: "TikTok Shop Partner Platform",
-    securityText: "Nome e e-mail ficam salvos na sua conta ShopGO. Esse cadastro não autoriza acesso à plataforma nem sincroniza vendas automaticamente.",
+    securityText: `Nome e e-mail ficam salvos na sua conta da ${BRAND_NAME}. Esse cadastro não autoriza acesso à plataforma nem sincroniza vendas automaticamente.`,
     defaultName: "Meu Canal TikTok Shop"
   },
   mercadolivre: {
@@ -69,7 +70,7 @@ const CHANNELS: Record<ChannelType, ChannelConfig> = {
     warningText: "Salve os dados da sua conta Mercado Livre para encontrá-los sempre que voltar.",
     buttonLabel: "SALVAR CONTA MERCADO LIVRE",
     platformName: "Mercado Livre Developers",
-    securityText: "Nome e e-mail ficam salvos na sua conta ShopGO. Esse cadastro não autoriza acesso à plataforma nem sincroniza vendas automaticamente.",
+    securityText: `Nome e e-mail ficam salvos na sua conta da ${BRAND_NAME}. Esse cadastro não autoriza acesso à plataforma nem sincroniza vendas automaticamente.`,
     defaultName: "Minha Conta Mercado Livre"
   }
 };

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../brand";
 import React, { useState } from "react";
 import { MessageCircle, X, Send } from "lucide-react";
 
@@ -7,7 +8,7 @@ export const WhatsAppFloatingButton: React.FC = () => {
 
   const handleSendMessage = () => {
     if (!message.trim()) return;
-    const encoded = encodeURIComponent(`Olá equipe Shop GO! ${message}`);
+    const encoded = encodeURIComponent(`Olá, equipe da ${BRAND_NAME}! ${message}`);
     window.open(`https://wa.me/5511999999999?text=${encoded}`, "_blank");
     setMessage("");
     setIsOpen(false);
@@ -23,7 +24,7 @@ export const WhatsAppFloatingButton: React.FC = () => {
                 <MessageCircle className="w-4 h-4 text-white" />
               </div>
               <div>
-                <h4 className="font-semibold text-xs leading-tight">Suporte Shop GO VIP</h4>
+                <h4 className="font-semibold text-xs leading-tight">Suporte VIP · {BRAND_NAME}</h4>
                 <p className="text-[10px] text-emerald-100">Respondemos em até 5 minutos</p>
               </div>
             </div>

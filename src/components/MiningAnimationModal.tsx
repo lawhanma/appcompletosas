@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../brand";
 import React, { useState, useEffect } from "react";
 import { 
   Flame, 
@@ -108,7 +109,7 @@ export const MiningAnimationModal: React.FC<MiningAnimationModalProps> = ({
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-500"></span>
             </span>
             <span className="text-[11px] font-mono-code font-bold uppercase tracking-widest text-orange-400">
-              SHOPGO • SELEÇÃO BLACK FRIDAY
+              {BRAND_NAME.toUpperCase()} • SELEÇÃO BLACK FRIDAY
             </span>
           </div>
 

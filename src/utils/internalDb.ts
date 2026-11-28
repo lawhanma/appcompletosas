@@ -1,3 +1,4 @@
+import { DEFAULT_AFFILIATE_NAME } from "../brand";
 // Banco de Dados Interno Robusto (ShopNext Internal Database)
 // Utiliza arquitetura multicamada com IndexedDB nativo + LocalStorage espelhado
 // Mantém sessão persistente de longa duração (30 dias) e tabela interna de usuários cadastrados
@@ -164,7 +165,7 @@ export const internalDb = {
           const migratedSession = this.saveSession({
             userEmail: legacy.email || "afiliado@shopgo.com",
             purchaseCode: legacy.purchaseCode,
-            name: legacy.name || "Afiliado Shop GO",
+            name: legacy.name || DEFAULT_AFFILIATE_NAME,
             isVip: isVipCode(legacy.purchaseCode),
             authenticated: true
           });
@@ -228,7 +229,7 @@ export const internalDb = {
       userEmail: cleanEmail,
       purchaseCode: cleanCode,
       isVip,
-      name: data.name?.trim() || "Afiliado Shop GO",
+      name: data.name?.trim() || DEFAULT_AFFILIATE_NAME,
       phone: data.phone?.trim() || "",
       pixKey: data.pixKey?.trim() || "",
       firstAccessAt,
@@ -376,7 +377,7 @@ export const internalDb = {
     const dbUser: DbUser = {
       id: existing?.id || `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       email: cleanEmail,
-      name: user.name.trim() || existing?.name || "Afiliado Shop GO",
+      name: user.name.trim() || existing?.name || DEFAULT_AFFILIATE_NAME,
       phone: user.phone?.trim() || existing?.phone || "",
       purchaseCode: cleanCode,
       pixKey: user.pixKey?.trim() || existing?.pixKey || "",

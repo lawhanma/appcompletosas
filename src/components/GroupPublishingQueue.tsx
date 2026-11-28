@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../brand";
 import React, { useState } from 'react';
 import type { FacebookGroup } from '../data/facebookGroups';
 import { normalizeGroupLink } from '../utils/groupLink';
@@ -14,7 +15,7 @@ export const GroupPublishingQueue: React.FC<{
   return <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="group-queue-title">
     <div className="bg-white rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto space-y-4">
       <div className="flex justify-between gap-4"><h3 id="group-queue-title" className="font-bold text-lg">Divulgar nos grupos selecionados</h3><button onClick={onClose} aria-label="Fechar sequência">Fechar</button></div>
-      <p className="text-sm text-slate-600">Copie o texto, abra cada grupo e revise as regras. Você cola e confirma a publicação na própria plataforma. O ShopGO não envia automaticamente nem confirma vendas.</p>
+      <p className="text-sm text-slate-600">Copie o texto, abra cada grupo e revise as regras. Você cola e confirma a publicação na própria plataforma. A {BRAND_NAME} não envia automaticamente nem confirma vendas.</p>
       <div className="flex gap-3 text-xs"><button onClick={() => setSelected(groups.map(g => g.id))}>Selecionar todos</button><button onClick={() => setSelected(groups.filter(g => g.platform === 'facebook').map(g => g.id))}>Somente Facebook</button></div>
       <div className="max-h-40 overflow-auto border rounded-lg p-3 space-y-2">{groups.map(g => <label key={g.id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={selected.includes(g.id)} onChange={e => setSelected(prev => e.target.checked ? [...prev, g.id] : prev.filter(id => id !== g.id))}/>{g.name} ({g.platform})</label>)}</div>
       <p className="text-sm font-bold">{count} de {queue.length} revisados por você</p>

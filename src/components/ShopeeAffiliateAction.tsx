@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../brand";
 import React, { useState } from "react";
 import { Product } from "../types";
 import { 
@@ -265,7 +266,7 @@ export const ShopeeAffiliateAction: React.FC<ShopeeAffiliateActionProps> = ({
       {/* Link Box */}
       <div>
         <label className="text-xs font-medium text-slate-700 block mb-1">
-          Seu Link de Afiliado com Rastreamento Shop GO:
+          Seu Link de Afiliado com Rastreamento da {BRAND_NAME}
         </label>
         <div className="flex items-center gap-2">
           <input
@@ -332,7 +333,7 @@ export const ShopeeAffiliateAction: React.FC<ShopeeAffiliateActionProps> = ({
           <span className="font-medium text-slate-800 font-mono-code">{product.commissionRate}%</span>
         </div>
         <div className="flex justify-between">
-          <span>• Bônus Exclusivo de Fornecedor Shop GO:</span>
+          <span>• Bônus Exclusivo de Fornecedor da {BRAND_NAME}</span>
           <span className="font-medium text-emerald-700 font-mono-code">+5%</span>
         </div>
         <div className="flex justify-between border-t border-slate-200 pt-1 font-semibold text-slate-900">

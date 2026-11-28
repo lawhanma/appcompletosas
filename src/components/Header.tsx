@@ -1,5 +1,5 @@
 import React from "react";
-import { ShopNextLogo } from "./ShopNextLogo";
+import { ShopSellLogo } from "./ShopSellLogo";
 import { PanelLeft, Bell, Sparkles, Clock } from "lucide-react";
 import { useFinancial } from "../context/FinancialContext";
 
@@ -32,7 +32,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Centered Logo */}
       <div className="absolute left-1/2 -translate-x-1/2 pointer-events-none sm:pointer-events-auto">
-        <ShopNextLogo size="sm" />
+        <ShopSellLogo />
       </div>
 
       {/* Right Controls */}

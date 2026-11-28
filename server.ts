@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "./src/brand.js";
 import express from "express";
 import path from "path";
 import type { GoogleGenAI } from "@google/genai";
@@ -89,7 +90,7 @@ app.post("/api/ai/generate-copy", async (req, res) => {
     const ai = await getGeminiClient();
 
     if (ai) {
-      const prompt = `Você é o especialista de copywriting de alta conversão do ShopNext, um SaaS para afiliados e lojistas da Shopee, Mercado Livre e TikTok Shop.
+      const prompt = `Você é o especialista de copywriting de alta conversão da ${BRAND_NAME}, um SaaS para afiliados e lojistas da Shopee, Mercado Livre e TikTok Shop.
 Gere 3 versões de copies persuasivas e irresistíveis para divulgação:
 1. Versão para Grupos de WhatsApp / Telegram de Achadinhos e Ofertas (com emojis estratégicos, quebra de objeção, chamada urgente, aviso de cupom/frete grátis, e espaço para link de afiliado).
 2. Versão para Legenda de TikTok Shop / Reels (gancho forte nos primeiros 3 segundos, benefício, call to action para link na bio/carrinho).
@@ -137,7 +138,7 @@ Responda em JSON com as chaves:
     console.error("AI Copy generation error:", error);
     res.status(500).json({
       error: "Falha ao gerar cópia via IA",
-      fallback: "Copie os templates padrões de alta conversão disponíveis no ShopNext."
+      fallback: `Copie os templates padrões de alta conversão disponíveis na ${BRAND_NAME}.`
     });
   }
 });
@@ -305,7 +306,7 @@ export async function startServer() {
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`ShopNext server running on http://0.0.0.0:${PORT}`);
+    console.log(`${BRAND_NAME} server running on http://0.0.0.0:${PORT}`);
   });
 }
 

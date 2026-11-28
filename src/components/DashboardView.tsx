@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "../brand";
 import {useManualOrders} from "../hooks/useManualOrders";
 import {usePromotionRewards} from '../context/PromotionRewards';
 import { useCloudAccount } from "../context/CloudAccount";
@@ -593,7 +594,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) =
           <div className="p-3 bg-slate-50 rounded-lg border border-slate-200/60 flex items-start gap-2.5 text-xs text-slate-600">
             <Truck className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
             <div className="leading-relaxed">
-              {promotional?<><strong className="text-slate-800 font-medium">Comissões por divulgação:</strong> Liberação imediata. Solicite o saque ao atingir {formatCurrency((promotion?.wallet.minimum_withdrawal_cents??15000)/100)}. O pagamento é realizado pela equipe ShopGO.</>:<><strong className="text-slate-800 font-medium">Regra de Liberação:</strong> As comissões de produtos seguem a confirmação de entrega.</>}
+              {promotional?<><strong className="text-slate-800 font-medium">Comissões por divulgação:</strong> Liberação imediata. Solicite o saque ao atingir {formatCurrency((promotion?.wallet.minimum_withdrawal_cents??15000)/100)}. O pagamento é realizado pela equipe da {BRAND_NAME}.</>:<><strong className="text-slate-800 font-medium">Regra de Liberação:</strong> As comissões de produtos seguem a confirmação de entrega.</>}
 
             </div>
           </div>
