@@ -1,7 +1,7 @@
 import { DEFAULT_AFFILIATE_NAME } from "./brand";
 import {AppErrorBoundary} from "./components/AppErrorBoundary";
 import {PromotionRewardsProvider} from './context/PromotionRewards';
-import React, { useState, useEffect, lazy, Suspense } from "react";
+import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { NavTab, Product } from "./types";
 import { FinancialProvider, useFinancial } from "./context/FinancialContext";
 import {DailyMissionsProvider} from './context/DailyMissions';
@@ -22,10 +22,13 @@ import { WhatsAppFloatingButton } from "./components/WhatsAppFloatingButton";
 import { internalDb } from "./utils/internalDb";
 import { supabase } from "./lib/supabase";
 import { CloudAccountGate, useCloudAccount } from "./context/CloudAccount";
+import { useChannelConnections } from "./hooks/useChannelConnections";
 import { DollarSign, CheckCircle2, X, House, Package, Sparkles, Wallet, Menu } from "lucide-react";
 
 function AppContent() {
   const cloudAccount = useCloudAccount();
+  const integrations = useChannelConnections();
+  const content = useRef<HTMLElement>(null);
   // Inicialização resiliente com banco de dados interno (evita deslogar rápido / ao recarregar)
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     if (cloudAccount) return true;
@@ -35,10 +38,21 @@ function AppContent() {
   const [activeTab, setActiveTab] = useState<NavTab>("dashboard");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenu,setMobileMenu]=useState(false);
-  const toggleSidebar=()=>{if(window.matchMedia('(max-width: 767px)').matches)setMobileMenu(v=>!v);else setSidebarCollapsed(v=>!v);};
+  const [mobileWorkspace,setMobileWorkspace]=useState(() => window.matchMedia("(max-width: 767px)").matches);
+  const toggleSidebar=()=>{if(mobileWorkspace)setMobileMenu(v=>!v);else setSidebarCollapsed(v=>!v);};
   const [contextProduct, setContextProduct] = useState<Product | null>(null);
   const [divulgacaoSubTab, setDivulgacaoSubTab] = useState<"automatica" | "grupos" | "tiktok">("automatica");
   const { lastSaleNotification, clearNotification, setUserEmail, setUserCode } = useFinancial();
+  useEffect(() => { content.current?.scrollTo(0, 0); }, [activeTab]);
+  useEffect(() => {
+    const viewport = window.matchMedia("(max-width: 767px)");
+    const update = (event: MediaQueryListEvent) => {
+      setMobileWorkspace(event.matches);
+      if (!event.matches) setMobileMenu(false);
+    };
+    viewport.addEventListener("change", update);
+    return () => viewport.removeEventListener("change", update);
+  }, []);
 
   // Sincroniza e restaura a sessão persistente com o IndexedDB e LocalStorage
   useEffect(() => {
@@ -75,7 +89,8 @@ function AppContent() {
       setDivulgacaoSubTab(subTab);
     }
     setActiveTab(tab);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setMobileMenu(false);
+    content.current?.scrollTo(0, 0);
   };
 
   const handleOpenVideoCreator = (product?: Product) => {
@@ -83,7 +98,7 @@ function AppContent() {
       setContextProduct(product);
     }
     setActiveTab("gerar-videos");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    content.current?.scrollTo(0, 0);
   };
 
   // Se não estiver autenticado, exibe a tela de login
@@ -110,7 +125,7 @@ function AppContent() {
   return (
     <div className="shopgo-app flex h-dvh bg-[#F8FAFC] overflow-hidden text-slate-800 relative">
       {/* Real-time sale toast alert */}
-      {lastSaleNotification && (
+      {activeTab !== "dashboard" && lastSaleNotification && (
         <div className="fixed top-4 right-4 z-50 max-w-sm bg-white text-slate-800 p-3.5 rounded-xl shadow-lg border border-slate-200/80 animate-in slide-in-from-top-3 flex items-start gap-3">
           <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5 border border-emerald-100">
             <DollarSign className="w-4 h-4" />
@@ -148,12 +163,8 @@ function AppContent() {
       <div className={`shopgo-sidebar ${mobileMenu?"mobile-open":""}`}>
       <Sidebar
         activeTab={activeTab}
-        onSelectTab={(tab) => {
-          setActiveTab(tab);setMobileMenu(false);
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={toggleSidebar}
+        onSelectTab={handleNavigateTab}
+        collapsed={!mobileWorkspace && sidebarCollapsed}
         onLogout={async () => {
           if (cloudAccount) { await cloudAccount.signOut(); return; }
           internalDb.clearSession();
@@ -167,12 +178,14 @@ function AppContent() {
         {/* Top Header */}
         <Header
           onToggleSidebar={toggleSidebar}
-          collapsed={sidebarCollapsed}
-          onOpenVideoCreator={() => handleOpenVideoCreator()}
+          expanded={mobileWorkspace ? mobileMenu : !sidebarCollapsed}
+          activeTab={activeTab}
+          onNavigateTab={handleNavigateTab}
+          integrations={integrations}
         />
 
         {/* Dynamic View Scrollable Container */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main ref={content} className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           <div className="max-w-7xl mx-auto pb-16"><AppErrorBoundary key={activeTab}><Suspense fallback={<div role="status" className="space-y-4 animate-pulse"><div className="h-8 w-40 rounded-lg bg-slate-200"/><div className="h-48 rounded-2xl bg-white border border-slate-200"/><span className="sr-only">Carregando tela…</span></div>}>
             {activeTab === "pedidos" && <OrdersView/>}
             {activeTab === "perfis" && <MeusPerfisView />}
@@ -194,13 +207,13 @@ function AppContent() {
             )}
 
             {activeTab === "dashboard" && (
-              <DashboardView onNavigateTab={handleNavigateTab} />
+              <DashboardView onNavigateTab={handleNavigateTab} integrations={integrations} />
             )}
 
             {activeTab === "financeiro" && <FinanceiroView />}
 
             {activeTab === "conexoes" && (
-              <ConexoesView onNavigateTab={handleNavigateTab} />
+              <ConexoesView store={integrations} />
             )}
 
             {activeTab === "perfil" && <PerfilView />}
@@ -208,7 +221,7 @@ function AppContent() {
         </main>
       </div>
 
-      <nav aria-label="Navegação principal" className="mobile-bottom-nav md:hidden">{([{id:'dashboard',label:'Início',icon:<House size={21}/>},{id:'catalogo',label:'Catálogo',icon:<Package size={21}/>},{id:'divulgacao',label:'Divulgar',icon:<Sparkles size={21}/>},{id:'financeiro',label:'Saldo',icon:<Wallet size={21}/>}] as const).map(item=><button key={item.id} aria-current={activeTab===item.id?'page':undefined} onClick={()=>{setActiveTab(item.id);setMobileMenu(false);}} className={activeTab===item.id?'active':''}><span aria-hidden="true">{item.icon}</span>{item.label}</button>)}<button onClick={()=>setMobileMenu(v=>!v)} aria-expanded={mobileMenu}><span aria-hidden="true"><Menu size={21}/></span>Mais</button></nav>
+      <nav aria-label="Navegação principal" className="mobile-bottom-nav md:hidden">{([{id:'dashboard',label:'Início',icon:<House size={21}/>},{id:'catalogo',label:'Catálogo',icon:<Package size={21}/>},{id:'divulgacao',label:'Divulgar',icon:<Sparkles size={21}/>},{id:'financeiro',label:'Saldo',icon:<Wallet size={21}/>}] as const).map(item=><button key={item.id} aria-current={activeTab===item.id?'page':undefined} onClick={()=>handleNavigateTab(item.id)} className={activeTab===item.id?'active':''}><span aria-hidden="true">{item.icon}</span>{item.label}</button>)}<button onClick={()=>setMobileMenu(v=>!v)} aria-expanded={mobileMenu} aria-controls="workspace-sidebar"><span aria-hidden="true"><Menu size={21}/></span>Mais</button></nav>
       {/* Floating WhatsApp Customer Support Button */}
       <WhatsAppFloatingButton />
     </div>

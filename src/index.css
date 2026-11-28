@@ -76,10 +76,43 @@ h1, h2, h3, h4, .font-display {
 
 /* Mobile workspace: readable cards, safe areas, persistent navigation. */
 .shopgo-sidebar{height:100%;display:flex;flex-shrink:0}
+.shopgo-app{--ss-text:#111827;--ss-line:#e0e5eb;--ss-surface:#fff;--ss-ink:#182236;--ss-accent:#a43a16;--ss-radius:.75rem}
+.ss-panel{border:1px solid var(--ss-line);border-radius:var(--ss-radius);background:var(--ss-surface)}
+.ss-heading{font-size:1rem;font-weight:650;line-height:1.35;color:var(--ss-text)}
+.ss-metric{font-variant-numeric:tabular-nums}
+.ss-hero{border-radius:var(--ss-radius);background:var(--ss-ink)}
+.ss-hero-detail{position:absolute;right:-5.5rem;bottom:-8.5rem;z-index:-1;width:24rem;aspect-ratio:1;pointer-events:none}
+.ss-hero-detail span{position:absolute;inset:0;border:1px solid #63749359;border-radius:50%}
+.ss-hero-detail span:nth-child(2){inset:2.65rem}
+.ss-hero-detail span:nth-child(3){inset:5.3rem}
+.ss-hero-detail::before{position:absolute;top:2.65rem;left:28%;width:.65rem;aspect-ratio:1;border-radius:50%;background:#ff845d;content:""}
+.ss-primary,.ss-secondary,.ss-link,.ss-icon-button,.ss-nav-item{display:inline-flex;align-items:center;min-height:44px;border-radius:.5rem;cursor:pointer}
+.ss-primary,.ss-secondary,.ss-link{gap:.5rem;font-size:.8125rem;font-weight:650}
+.ss-primary{padding:.5rem .9rem;background:#ff845d;color:#26140f}
+.ss-primary:hover{background:#ffa386}
+.ss-secondary{padding:.45rem .75rem;border:1px solid var(--ss-line);background:var(--ss-surface);color:var(--ss-text)}
+.ss-secondary:hover,.ss-icon-button:hover{background:#f3f5f8}
+.ss-link{color:var(--ss-accent)}
+.ss-link:hover{text-decoration:underline;text-underline-offset:.2em}
+.ss-icon-button{width:44px;justify-content:center;border:1px solid var(--ss-line);background:var(--ss-surface);color:#344054}
+.ss-icon-plain{border-color:transparent}
+.ss-icon-button:disabled{opacity:.55;cursor:wait}
+.ss-icon-button::-webkit-details-marker{display:none}
+.ss-toolbar .ss-create-video,.ss-toolbar .ss-integration-status{display:none}
+@media(min-width:640px){.ss-toolbar .ss-integration-status{display:inline-flex}}
+@media(min-width:960px){.ss-toolbar .ss-create-video{display:inline-flex}}
+.ss-nav-item{position:relative;width:100%;text-align:left;font-size:.8125rem;font-weight:500;color:#475467}
+.ss-nav-item:hover{background:#f5f7fa;color:var(--ss-text)}
+.ss-nav-item[aria-current=page]{color:#842e13;background:#fff0e9;font-weight:650}
+.ss-nav-item[aria-current=page]::before{position:absolute;left:0;width:2px;height:1.1rem;border-radius:1px;background:#e65c38;content:""}
+.ss-dashboard :is(button,select):focus-visible,.ss-toolbar :is(button,summary):focus-visible,.shopgo-sidebar button:focus-visible{outline:2px solid #b9431d;outline-offset:2px}
+.ss-hero button:focus-visible{outline-color:#ffad90}
 .upgrade-dialog{max-height:calc(100dvh - 2rem);overflow:auto}
 @media(max-width:767px){
  .shopgo-app{height:100dvh;isolation:isolate}
+ .ss-hero-detail{right:-9rem;bottom:-11rem;opacity:.65}
  .shopgo-sidebar{position:fixed;inset:0 auto 0 0;z-index:40;transform:translateX(-100%);transition:transform .22s ease;max-width:85vw;box-shadow:12px 0 40px #0f172a20}
+ .shopgo-sidebar:not(.mobile-open){visibility:hidden}
  .shopgo-sidebar.mobile-open{transform:translateX(0)}
  .shopgo-sidebar aside{width:260px;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
  .shopgo-sidebar aside nav button{min-height:44px;font-size:13px}

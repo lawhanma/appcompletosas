@@ -1,73 +1,73 @@
-import React from "react";
+import { useRef } from "react";
+import { Bell, Film, Link2, PanelLeft, UserRound } from "lucide-react";
+import type { NavTab } from "../types";
+import type { ConnectionsStore } from "../hooks/useChannelConnections";
+import { usePromotionRewards } from "../context/PromotionRewards";
 import { ShopSellLogo } from "./ShopSellLogo";
-import { PanelLeft, Bell, Sparkles, Clock } from "lucide-react";
-import { useFinancial } from "../context/FinancialContext";
 
-interface HeaderProps {
+export const workspacePages: Record<NavTab, string> = {
+  dashboard: "Início", catalogo: "Catálogo", divulgacao: "Divulgação", "gerar-videos": "Vídeo com IA",
+  perfis: "Meus perfis", missoes: "Missões diárias", financeiro: "Financeiro",
+  conexoes: "Integrações", pedidos: "Pedidos", perfil: "Perfil",
+};
+
+export function Header({ onToggleSidebar, expanded, activeTab, onNavigateTab, integrations }: {
   onToggleSidebar: () => void;
-  collapsed: boolean;
-  onOpenVideoCreator: () => void;
-}
-
-export const Header: React.FC<HeaderProps> = ({ 
-  onToggleSidebar, 
-  collapsed: _collapsed,
-  onOpenVideoCreator 
-}) => {
-  const { isWarmupPhase, warmupHoursRemaining } = useFinancial();
+  expanded: boolean;
+  activeTab: NavTab;
+  onNavigateTab: (tab: NavTab) => void;
+  integrations: ConnectionsStore;
+}) {
+  const rewards = usePromotionRewards();
+  const notification = useRef<HTMLDetailsElement>(null);
+  const latest = rewards?.wallet.items.find(item => item.amount_cents > 0);
+  const saved = Object.values(integrations.connections).filter(connection => connection.isConnected).length;
+  const status = integrations.loading ? "Consultando contas" : integrations.error ? "Status indisponível" :
+    saved === 0 ? "Nenhuma conta cadastrada" : saved === 1 ? "1 conta cadastrada" : `${saved} contas cadastradas`;
 
   return (
-    <header className="h-14 bg-white border-b border-slate-200/70 flex items-center justify-between px-5 lg:px-7 shrink-0 relative z-20">
-      {/* Left Action: Toggle Sidebar */}
-      <div className="flex items-center gap-3">
-        <button
-          onClick={onToggleSidebar}
-          className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
-          title="Alternar barra lateral"
-          aria-label="Alternar barra lateral"
-        >
-          <PanelLeft className="w-4 h-4" />
+    <header className="ss-toolbar relative z-20 flex h-15 shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:px-5 lg:px-7">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        <button type="button" className="ss-icon-button ss-icon-plain" onClick={onToggleSidebar}
+          title="Alternar barra lateral" aria-label="Alternar barra lateral" aria-controls="workspace-sidebar" aria-expanded={expanded}>
+          <PanelLeft className="size-[18px]" aria-hidden="true" />
         </button>
+        <span className="md:hidden"><ShopSellLogo iconOnly /></span>
+        <span className="hidden h-5 w-px bg-slate-200 md:block" aria-hidden="true" />
+        <span className="truncate text-sm font-semibold text-slate-900">{workspacePages[activeTab]}</span>
       </div>
-
-      {/* Centered Logo */}
-      <div className="absolute left-1/2 -translate-x-1/2 pointer-events-none sm:pointer-events-auto">
-        <ShopSellLogo />
-      </div>
-
-      {/* Right Controls */}
-      <div className="flex items-center gap-2.5">
-        {isWarmupPhase && (
-          <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200">
-            <Clock className="w-3.5 h-3.5 text-amber-600 animate-pulse" />
-            <span>Aquecimento IA (~{warmupHoursRemaining}h)</span>
-          </div>
+      <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
+        <button type="button" onClick={() => onNavigateTab("conexoes")} title={status} className="ss-link ss-integration-status">
+          <Link2 className="size-4" aria-hidden="true" /><span>Integrações</span>
+          <span className="hidden text-xs font-normal text-slate-600 lg:inline">· {status}</span>
+        </button>
+        {activeTab !== "dashboard" && activeTab !== "gerar-videos" && (
+          <button type="button" onClick={() => onNavigateTab("gerar-videos")} className="ss-secondary ss-create-video">
+            <Film className="size-4" aria-hidden="true" /> Criar vídeo
+          </button>
         )}
-
-        <div className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-md text-xs text-slate-600 bg-slate-50 border border-slate-200/60">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-[11px] font-medium text-slate-500">Shopee Open API</span>
-          <span className="text-emerald-700 font-semibold text-[11px]">Online</span>
-        </div>
-
-        <button
-          onClick={onOpenVideoCreator}
-          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors cursor-pointer shadow-xs active:scale-[0.99]"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-orange-400" />
-          <span>Criar vídeo com IA</span>
-        </button>
-
-        <button 
-          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors relative cursor-pointer"
-          title="Notificações"
-          onClick={() => alert("Todas as notificações de comissão sincronizadas!")}
-          aria-label="Notificações"
-        >
-          <Bell className="w-4 h-4" />
-          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-[#EE4D2D] rounded-full ring-2 ring-white"></span>
+        <details ref={notification} className="relative" onKeyDown={event => {
+          if (event.key === "Escape" && notification.current?.open) {
+            notification.current.open = false;
+            notification.current.querySelector("summary")?.focus();
+          }
+        }}>
+          <summary className="ss-icon-button ss-icon-plain list-none" aria-label="Notificações" title="Notificações"><Bell className="size-[18px]" aria-hidden="true" /></summary>
+          <div className="ss-panel absolute top-[calc(100%+.35rem)] right-[-2.5rem] z-20 w-[min(17rem,calc(100vw-1.5rem))] bg-white px-4 pt-4 pb-2 shadow-md sm:right-0">
+            <p className="text-sm font-semibold text-slate-900">Notificações</p>
+            <p className="mt-2 break-words text-sm text-slate-600">{rewards?.loading ? "Carregando as comissões…" :
+              rewards?.error ? "As comissões estão temporariamente indisponíveis." :
+              latest ? `Comissão de divulgação registrada para ${latest.product}.` : "Nenhuma comissão recente."}</p>
+            <button type="button" className="ss-link mt-1" onClick={() => {
+              if (notification.current) notification.current.open = false;
+              onNavigateTab("financeiro");
+            }}>Ver no Financeiro</button>
+          </div>
+        </details>
+        <button type="button" aria-label="Abrir perfil" title="Perfil" className="ss-icon-button ss-icon-plain" onClick={() => onNavigateTab("perfil")}>
+          <UserRound className="size-[18px]" aria-hidden="true" />
         </button>
       </div>
     </header>
   );
-};
+}

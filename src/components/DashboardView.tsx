@@ -1,779 +1,198 @@
-import { BRAND_NAME } from "../brand";
-import {useManualOrders} from "../hooks/useManualOrders";
-import {usePromotionRewards} from '../context/PromotionRewards';
+import { useState } from "react";
+import { ArrowRight, ArrowUpRight, Eye, EyeOff, Film, Megaphone, Package, RefreshCw } from "lucide-react";
+import type { NavTab, Product } from "../types";
+import { MINED_PRODUCTS, PRODUCTS } from "../data/mockData";
 import { useCloudAccount } from "../context/CloudAccount";
-import React, { useState, useMemo } from "react";
-import { Product, NavTab } from "../types";
-import { PRODUCTS } from "../data/mockData";
-import { 
-  TrendingUp, 
-  DollarSign, 
-  MousePointerClick, 
-  ArrowUpRight, 
-  Share2, 
-  Package, 
-  Video,
-  CheckCircle2,
-  Clock,
-  RefreshCw,
-  ShoppingBag,
-  Truck,
-  ChevronRight,
-  Eye,
-  EyeOff
-} from "lucide-react";
-import { useFinancial } from "../context/FinancialContext";
+import { usePromotionRewards } from "../context/PromotionRewards";
+import { useManualOrders } from "../hooks/useManualOrders";
+import type { ConnectionsStore } from "../hooks/useChannelConnections";
+import { activityDate, count, dashboardActivity, money, periods, type DashboardPeriod } from "../utils/dashboardActivity";
+import { DashboardTrend } from "./DashboardTrend";
 
-interface DashboardViewProps {
-  onNavigateTab: (tab: NavTab, product?: Product) => void;
+const channels = { shopee: "Shopee", tiktok: "TikTok Shop", mercadolivre: "Mercado Livre" } as const;
+const shortcuts = [
+  { tab: "divulgacao", title: "Preparar divulgação", note: "Monte o texto da oferta com seu link de afiliado.", Icon: Megaphone },
+  { tab: "gerar-videos", title: "Criar vídeo com IA", note: "Gere um prompt para apresentar o produto.", Icon: Film },
+] as const;
+
+function ProductPhoto({ product }: { product: Product }) {
+  const [failed, setFailed] = useState(false);
+  return <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+    {product.imageUrl && !failed
+      ? <img src={product.imageUrl} alt="" width={48} height={48} decoding="async" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="size-full object-contain" />
+      : <Package className="size-5 text-slate-500" aria-hidden="true" />}
+  </span>;
 }
 
-type PeriodFilter = "hoje" | "ontem" | "7dias" | "mes";
-type ChartMetric = "faturamento" | "comissoes" | "pedidos";
-
-export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigateTab }) => {
-  const { 
-    state, 
-    isVip: legacyVip,
-    isWarmupPhase, 
-    warmupHoursRemaining, 
-    fastForwardWarmup, 
-    userCode: _userCode, 
-    simulateLiveSale: _simulateLiveSale, 
-    releaseDeliveredSale 
-  } = useFinancial();
-  const promotion=usePromotionRewards();
-  const isShopGoOwner = useCloudAccount()?.isShopGoOwner === true;
-  const isVip = legacyVip && !isShopGoOwner;
-  const manualOrders=useManualOrders();
-  const promotional=promotion?.wallet.enabled===true;
-  const available=promotional?promotion!.wallet.available_cents/100:state.saldoDisponivel;
-  const pending=promotional?promotion!.wallet.pending_cents/100:state.saldoPendente;
-  const [selectedPeriod, setSelectedPeriod] = useState<PeriodFilter>("hoje");
-  const [selectedMetric, setSelectedMetric] = useState<ChartMetric>("faturamento");
-  const [isRefreshing, setIsRefreshing] = useState(false);
+export function DashboardView({ onNavigateTab, integrations }: {
+  onNavigateTab: (tab: NavTab, product?: Product, subTab?: "automatica") => void;
+  integrations: ConnectionsStore;
+}) {
+  const account = useCloudAccount();
+  const rewards = usePromotionRewards();
+  const manual = useManualOrders();
+  const [period, setPeriod] = useState<DashboardPeriod>("hoje");
   const [hideValues, setHideValues] = useState(false);
-  const [hoveredPoint, setHoveredPoint] = useState<{ label: string; value: string } | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [feedback, setFeedback] = useState("");
+  const wallet = rewards?.wallet;
+  const owner = account?.isShopGoOwner === true;
+  const freePlan = account?.membership.plan === "free";
+  const eligible = freePlan ? MINED_PRODUCTS.filter(product => product.category === "Utilidades") : MINED_PRODUCTS;
+  const featured = (freePlan ? [...eligible, ...PRODUCTS.filter(product => product.category === "Utilidades" && !eligible.some(item => item.id === product.id))] : eligible).slice(0, 3);
+  const canShowAwards = owner || wallet?.enabled === true;
+  const orders = account && !manual.error ? manual.items : [];
+  const awards = wallet && canShowAwards && !rewards?.error ? wallet.items : [];
+  const now = Date.now();
+  const activity = dashboardActivity(orders, awards, period, now);
+  const walletReady = Boolean(wallet?.server_now && !rewards?.error && canShowAwards);
+  const commissions = wallet?.earnings_by_period?.[period] ?? (period === "hoje" ? wallet?.earned_today_cents : undefined);
+  const moneyText = (cents: number) => hideValues ? "••••••" : money.format(cents / 100);
+  const countText = (value: number) => hideValues ? "••" : count.format(value);
+  const loading = Boolean(account && (manual.loading || rewards?.loading));
+  const issue = Boolean(account && (manual.error || rewards?.error));
+  const showBalance = !owner && walletReady && wallet?.enabled;
+  const commissionPartial = awards.length >= 100 || (walletReady && commissions !== undefined && commissions > activity.commissions);
+  const metrics = [
+    { label: "Comissões", value: walletReady && commissions !== undefined ? moneyText(commissions) : "—", note: "Por divulgações registradas", busy: Boolean(account && rewards?.loading) },
+    { label: "Pedidos registrados", value: manual.error || !account ? "—" : countText(activity.orders), note: orders.length >= 100 ? "Até 100 registros recentes" : "Pedidos que constam na conta", busy: Boolean(account && manual.loading) },
+    { label: "Faturamento", value: "—", note: "Aguardando dados de vendas", busy: false },
+    { label: "Cliques", value: "—", note: "Sem medição de cliques", busy: false },
+  ];
 
-  const handleRefresh = () => {
-    setIsRefreshing(true);void promotion?.reload();void manualOrders.reload();
-    setTimeout(() => {
-      setIsRefreshing(false);
-    }, 500);
-  };
-
-  // Metrics based on selected period: strictly R$ 0,00 for standard code 101190
-  const displayFaturamento = useMemo(() => {
-    if (promotional || isShopGoOwner) return (promotion?.wallet.earnings_by_period?.[selectedPeriod] ?? (selectedPeriod === "hoje" ? promotion?.wallet.earned_today_cents ?? 0 : 0)) / 100;
-    if (!isVip) return 0.00;
-    if (selectedPeriod === "hoje") return state.faturamentoDiario;
-    if (selectedPeriod === "ontem") return 2840.00;
-    if (selectedPeriod === "7dias") return 18650.00;
-    return state.faturamentoMes;
-  }, [selectedPeriod, state.faturamentoDiario, state.faturamentoMes, isVip, isShopGoOwner, promotional, promotion?.wallet.earnings_by_period, promotion?.wallet.earned_today_cents]);
-
-  const displayComissoes = useMemo(() => {
-    if(promotional)return available+pending+promotion!.wallet.requested_cents/100;
-    if (!isVip) return 0.00;
-    const totalComissao = state.saldoDisponivel + state.saldoPendente;
-    if (selectedPeriod === "hoje") return totalComissao;
-    if (selectedPeriod === "ontem") return 426.00;
-    if (selectedPeriod === "7dias") return 2790.00;
-    return 15370.50;
-  }, [selectedPeriod, state.saldoDisponivel, state.saldoPendente, isVip,promotional,available,pending,promotion?.wallet.requested_cents]);
-
-  const displayPedidos = useMemo(() => {
-    if(promotion?.wallet.plan==='free')return manualOrders.total;
-    if (!isVip) return 0;
-    if (selectedPeriod === "hoje") return state.pedidosHoje;
-    if (selectedPeriod === "ontem") return 36;
-    if (selectedPeriod === "7dias") return 245;
-    return state.vendasRealizadas;
-  }, [selectedPeriod, state.pedidosHoje, state.vendasRealizadas, isVip,promotion?.wallet.plan,manualOrders.total]);
-
-  // Hourly curve for chart (00h, 04h, 08h, 12h, 16h, 20h, 23h)
-  const chartData = useMemo(() => {
-    const faturamentoNow = isWarmupPhase ? 0 : state.faturamentoDiario;
-    const pedidosNow = isWarmupPhase ? 0 : state.pedidosHoje;
-    return [
-      { hour: "00:00", faturamento: faturamentoNow * 0.05, comissoes: (faturamentoNow * 0.05) * 0.15, pedidos: faturamentoNow === 0 ? 0 : Math.round(pedidosNow * 0.05) },
-      { hour: "04:00", faturamento: faturamentoNow * 0.08, comissoes: (faturamentoNow * 0.08) * 0.15, pedidos: faturamentoNow === 0 ? 0 : Math.round(pedidosNow * 0.08) },
-      { hour: "08:00", faturamento: faturamentoNow * 0.24, comissoes: (faturamentoNow * 0.24) * 0.15, pedidos: faturamentoNow === 0 ? 0 : Math.round(pedidosNow * 0.24) },
-      { hour: "12:00", faturamento: faturamentoNow * 0.49, comissoes: (faturamentoNow * 0.49) * 0.15, pedidos: faturamentoNow === 0 ? 0 : Math.round(pedidosNow * 0.49) },
-      { hour: "16:00", faturamento: faturamentoNow * 0.75, comissoes: (faturamentoNow * 0.75) * 0.15, pedidos: faturamentoNow === 0 ? 0 : Math.round(pedidosNow * 0.75) },
-      { hour: "20:00", faturamento: faturamentoNow * 0.91, comissoes: (faturamentoNow * 0.91) * 0.15, pedidos: faturamentoNow === 0 ? 0 : Math.round(pedidosNow * 0.91) },
-      { hour: "23:59", faturamento: faturamentoNow, comissoes: faturamentoNow * 0.15, pedidos: pedidosNow }
-    ];
-  }, [state.faturamentoDiario, state.pedidosHoje, isWarmupPhase]);
-
-  // SVG Chart path calculation
-  const maxChartVal = useMemo(() => {
-    if (selectedMetric === "faturamento") return Math.max(3000, state.faturamentoDiario * 1.15);
-    if (selectedMetric === "comissoes") return Math.max(450, (state.saldoDisponivel + state.saldoPendente) * 1.15);
-    return Math.max(35, state.pedidosHoje * 1.25);
-  }, [selectedMetric, state.faturamentoDiario, state.saldoDisponivel, state.saldoPendente, state.pedidosHoje]);
-
-  const svgCoordinates = useMemo(() => {
-    const width = 600;
-    const height = 180;
-    const paddingX = 25;
-    const paddingY = 25;
-    const plotWidth = width - paddingX * 2;
-    const plotHeight = height - paddingY * 2;
-
-    return chartData.map((pt, idx) => {
-      const val = selectedMetric === "faturamento" 
-        ? pt.faturamento 
-        : selectedMetric === "comissoes" 
-          ? pt.comissoes 
-          : pt.pedidos;
-      const x = paddingX + (idx / (chartData.length - 1)) * plotWidth;
-      const y = height - paddingY - (val / (maxChartVal || 1)) * plotHeight;
-      return { x, y, label: pt.hour, val };
-    });
-  }, [chartData, selectedMetric, maxChartVal]);
-
-  const svgPathArea = useMemo(() => {
-    if (svgCoordinates.length === 0) return "";
-    const first = svgCoordinates[0];
-    const last = svgCoordinates[svgCoordinates.length - 1];
-    let d = `M ${first.x},${first.y}`;
-    for (let i = 1; i < svgCoordinates.length; i++) {
-      const prev = svgCoordinates[i - 1];
-      const cur = svgCoordinates[i];
-      const cx1 = prev.x + (cur.x - prev.x) / 2;
-      const cy1 = prev.y;
-      const cx2 = prev.x + (cur.x - prev.x) / 2;
-      const cy2 = cur.y;
-      d += ` C ${cx1},${cy1} ${cx2},${cy2} ${cur.x},${cur.y}`;
-    }
-    d += ` L ${last.x},155 L ${first.x},155 Z`;
-    return d;
-  }, [svgCoordinates]);
-
-  const svgPathLine = useMemo(() => {
-    if (svgCoordinates.length === 0) return "";
-    const first = svgCoordinates[0];
-    let d = `M ${first.x},${first.y}`;
-    for (let i = 1; i < svgCoordinates.length; i++) {
-      const prev = svgCoordinates[i - 1];
-      const cur = svgCoordinates[i];
-      const cx1 = prev.x + (cur.x - prev.x) / 2;
-      const cy1 = prev.y;
-      const cx2 = prev.x + (cur.x - prev.x) / 2;
-      const cy2 = cur.y;
-      d += ` C ${cx1},${cy1} ${cx2},${cy2} ${cur.x},${cur.y}`;
-    }
-    return d;
-  }, [svgCoordinates]);
-
-
-  const formatCurrency = (val: number) => {
-    if (hideValues) return "R$ ••••••";
-    return `R$ ${val.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  };
+  async function refresh() {
+    setRefreshing(true);
+    setFeedback("");
+    await Promise.allSettled([rewards?.reload(), manual.reload(), integrations.reload()]);
+    setRefreshing(false);
+    setFeedback("Consulta concluída.");
+  }
 
   return (
-    <div className="space-y-6">
-      {/* Top Header Bar: Clean & Minimalist */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/70">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 font-display">
-              Dashboard
-            </h1>
-            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>Shopee Open Platform Conectada</span>
-            </div>
-          </div>
-          <p className="text-xs text-slate-500 mt-1">
-            Métricas de desempenho, faturamento e comissões consolidadas da sua operação de afiliado.
-          </p>
-        </div>
-
-        {/* Action Controls: Period Filter & Tools */}
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          {/* Segmented Filter Control */}
-          <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200/60 text-xs font-medium">
-            <button
-              onClick={() => setSelectedPeriod("hoje")}
-              className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-                selectedPeriod === "hoje"
-                  ? "bg-white text-slate-900 font-semibold shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Hoje
-            </button>
-            <button
-              onClick={() => setSelectedPeriod("ontem")}
-              className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-                selectedPeriod === "ontem"
-                  ? "bg-white text-slate-900 font-semibold shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Ontem
-            </button>
-            <button
-              onClick={() => setSelectedPeriod("7dias")}
-              className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-                selectedPeriod === "7dias"
-                  ? "bg-white text-slate-900 font-semibold shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              7 Dias
-            </button>
-            <button
-              onClick={() => setSelectedPeriod("mes")}
-              className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-                selectedPeriod === "mes"
-                  ? "bg-white text-slate-900 font-semibold shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Este Mês
-            </button>
-          </div>
-
-          {/* Toggle Privacy */}
-          <button
-            onClick={() => setHideValues(!hideValues)}
-            className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50 shadow-xs transition-colors cursor-pointer"
-            title={hideValues ? "Mostrar valores" : "Ocultar valores"}
-            aria-label="Alternar visualização de valores"
-          >
-            {hideValues ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+    <div className="ss-dashboard space-y-5 sm:space-y-7">
+      <div className="grid gap-4 lg:grid-cols-12">
+        <section className="ss-hero relative isolate flex flex-col justify-center overflow-hidden px-5 py-7 sm:px-9 sm:py-9 lg:col-span-7" aria-labelledby="dashboard-heading">
+          <div className="ss-hero-detail" aria-hidden="true"><span /><span /><span /></div>
+          <h1 id="dashboard-heading" className="max-w-xl text-pretty text-[2rem] leading-[1.06] font-semibold tracking-[-.045em] text-white sm:text-[2.85rem] xl:text-[3.25rem]">
+            Encontre produtos<br className="hidden sm:block" /> para divulgar<span className="text-[#ff845d]">.</span>
+          </h1>
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-200 sm:mt-4 sm:text-base">Escolha um produto, prepare sua oferta e compartilhe com seu link de afiliado.</p>
+          <button type="button" onClick={() => onNavigateTab("catalogo")} className="ss-primary mt-5 self-start sm:mt-6">
+            Explorar catálogo <ArrowRight className="size-4" aria-hidden="true" />
           </button>
-
-          {/* Refresh Button */}
-          <button
-            onClick={handleRefresh}
-            className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50 shadow-xs transition-colors cursor-pointer"
-            title="Atualizar dados em tempo real"
-            aria-label="Atualizar dados"
-          >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin text-[#EE4D2D]" : ""}`} />
-          </button>
-        </div>
-      </div>
-
-      {/* 4 Core High-Impact KPI Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Faturamento do Dia */}
-        <div className="bg-white p-4.5 rounded-xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">
-                {promotional || isShopGoOwner ? 'Receita de divulgações' : 'Faturamento'} {selectedPeriod === "hoje" ? "Hoje" : selectedPeriod === "ontem" ? "Ontem" : selectedPeriod === "7dias" ? "Últimos 7 dias" : "do Mês"}
-              </span>
-              <div className="w-7 h-7 rounded-md bg-orange-50 text-[#EE4D2D] flex items-center justify-center">
-                <TrendingUp className="w-3.5 h-3.5" />
-              </div>
-            </div>
-            
-            <div className="text-2xl font-mono-code font-bold text-slate-900 mt-2 tracking-tight">
-              {isShopGoOwner && (!promotion?.wallet.server_now || promotion.error) ? "—" : formatCurrency(displayFaturamento)}
-            </div>
+        </section>
+        <section className="ss-panel min-w-0 px-4 py-4 sm:px-5 lg:col-span-5" aria-labelledby="featured-heading">
+          <div className="mb-1.5 flex items-center justify-between gap-3">
+            <h2 id="featured-heading" className="ss-heading">Produtos em destaque</h2>
+            <button type="button" onClick={() => onNavigateTab("catalogo")} className="ss-link shrink-0">Ver todos <ArrowUpRight className="size-3.5" aria-hidden="true" /></button>
           </div>
-
-          <p className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">{promotional ? 'Comissões de divulgação registradas no período.' : 'Valores registrados no período selecionado.'}</p>
-        </div>
-
-        <div className="bg-white p-4.5 rounded-xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">
-                {promotional?'Comissões promocionais':'Comissões & Saldo'}
-              </span>
-              <div className="w-7 h-7 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <DollarSign className="w-3.5 h-3.5" />
-              </div>
-            </div>
-
-            {isShopGoOwner ? (
-              <button type="button" onClick={() => onNavigateTab("financeiro")} className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-semibold text-emerald-700 hover:underline">
-                Ver no Financeiro <ChevronRight className="size-4" aria-hidden="true" />
-              </button>
-            ) : <div className="text-2xl font-mono-code font-bold text-slate-900 mt-2 tracking-tight">
-              {formatCurrency(displayComissoes)}
-            </div>}
-          </div>
-
-          {!isShopGoOwner && <div className="mt-4 pt-3 border-t border-slate-100 space-y-1 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-emerald-700 font-medium flex items-center gap-1 text-[11px]">
-                <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
-                Disponível p/ Saque:
-              </span>
-              <span className="font-mono-code font-semibold text-emerald-700">
-                {formatCurrency(available)}
-              </span>
-            </div>
-            <div className="flex items-center justify-between" title={promotional?'Liberação imediata da divulgação':'Liberado automaticamente assim que o produto for entregue ao cliente'}>
-              <span className="text-slate-600 flex items-center gap-1 text-[11px]">
-                <Clock className="w-3 h-3 text-amber-600 shrink-0" />
-                Pendente a receber:
-              </span>
-              <span className="font-mono-code font-semibold text-slate-800">
-                {formatCurrency(pending)}
-              </span>
-            </div>
-          </div>}
-        </div>
-
-        {/* Card 3: Pedidos Realizados */}
-        <div className="bg-white p-4.5 rounded-xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">
-                {promotion?.wallet.plan==='free'?'Pedidos registrados · total':'Pedidos Realizados'}
-              </span>
-              <div className="w-7 h-7 rounded-md bg-slate-100 text-slate-700 flex items-center justify-center">
-                <ShoppingBag className="w-3.5 h-3.5" />
-              </div>
-            </div>
-
-            <div className="text-2xl font-mono-code font-bold text-slate-900 mt-2 tracking-tight">
-              {hideValues ? "••" : displayPedidos} <span className="text-xs font-normal text-slate-500">{promotion?.wallet.plan==='free'?'pedidos':'vendas'}</span>
-            </div>
-          </div>
-
-          {!isShopGoOwner && <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span className="text-slate-500">{promotional?'Origem dos pedidos:':'Ticket Médio:'}</span>
-            <span className="font-mono-code font-semibold text-slate-800">
-              {promotional?'Registro da equipe':formatCurrency(displayFaturamento / Math.max(1, displayPedidos))}
-            </span>
-          </div>}
-        </div>
-
-        {/* Card 4: Cliques & Conversão */}
-        <div className="bg-white p-4.5 rounded-xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">
-                Cliques nos Links
-              </span>
-              <div className="w-7 h-7 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center">
-                <MousePointerClick className="w-3.5 h-3.5" />
-              </div>
-            </div>
-
-            <div className="text-2xl font-mono-code font-bold text-slate-900 mt-2 tracking-tight">
-              {hideValues ? "••••" : state.cliquesVisualizacoes.toLocaleString("pt-BR")}
-            </div>
-          </div>
-
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span className="text-slate-500">Taxa de Conversão:</span>
-            <span className="font-mono-code font-semibold text-emerald-600">
-              4.8% <span className="text-[10px] text-slate-400 font-normal">(Alta)</span>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Performance Graph: Sales Evolution Curve */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200/80 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-sm sm:text-base font-semibold text-slate-900 font-display">
-                Curva de Vendas por Horário
-              </h2>
-              {isVip && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-mono-code font-semibold bg-orange-50 text-[#EE4D2D] border border-orange-200/60">
-                  Meta R$ 3.000,00
+          <ul className="divide-y divide-slate-100">
+            {featured.map(product => <li key={product.id}>
+              <button type="button" onClick={() => onNavigateTab("divulgacao", product, "automatica")} title={`Preparar divulgação de ${product.name}`}
+                className="group flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg px-1 py-1.5 text-left motion-safe:transition-colors hover:bg-slate-50 sm:min-h-[3.9rem] sm:py-2">
+                <ProductPhoto product={product} />
+                <span className="min-w-0 flex-1">
+                  <span className="line-clamp-2 block text-sm leading-snug font-semibold text-slate-900">{product.name}</span>
+                  <span className="mt-0.5 block text-xs text-slate-600">{product.category}</span>
                 </span>
-              )}
-            </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Volume acumulado em tempo real das integrações Shopee Afiliados e TikTok Shop.
-            </p>
-          </div>
-
-          {/* Metric Selector inside graph */}
-          <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg text-xs font-medium self-start sm:self-auto border border-slate-200/60">
-            <button
-              onClick={() => setSelectedMetric("faturamento")}
-              className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
-                selectedMetric === "faturamento"
-                  ? "bg-white text-slate-900 font-semibold shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Faturamento (R$)
-            </button>
-            <button
-              onClick={() => setSelectedMetric("comissoes")}
-              className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
-                selectedMetric === "comissoes"
-                  ? "bg-white text-slate-900 font-semibold shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Comissões (R$)
-            </button>
-            <button
-              onClick={() => setSelectedMetric("pedidos")}
-              className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
-                selectedMetric === "pedidos"
-                  ? "bg-white text-slate-900 font-semibold shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              Pedidos (Qtd)
-            </button>
-          </div>
-        </div>
-
-        {/* SVG Area Chart */}
-        <div className="pt-4 relative">
-          {hoveredPoint && (
-            <div className="absolute top-2 right-4 bg-slate-900 text-white px-2.5 py-1 rounded-md text-xs font-mono-code shadow-sm flex items-center gap-2 pointer-events-none z-10">
-              <span className="text-slate-400">{hoveredPoint.label}:</span>
-              <strong className="text-[#EE4D2D]">{hoveredPoint.value}</strong>
-            </div>
-          )}
-
-          <div className="w-full h-44 sm:h-48">
-            <svg viewBox="0 0 600 180" className="w-full h-full overflow-visible">
-              <defs>
-                <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#EE4D2D" stopOpacity="0.14" />
-                  <stop offset="100%" stopColor="#EE4D2D" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-
-              {/* Grid Lines */}
-              <line x1="25" y1="25" x2="575" y2="25" stroke="#F1F5F9" strokeWidth="1" strokeDasharray="3 3" />
-              <line x1="25" y1="68" x2="575" y2="68" stroke="#F1F5F9" strokeWidth="1" strokeDasharray="3 3" />
-              <line x1="25" y1="112" x2="575" y2="112" stroke="#F1F5F9" strokeWidth="1" strokeDasharray="3 3" />
-              <line x1="25" y1="155" x2="575" y2="155" stroke="#E2E8F0" strokeWidth="1" />
-
-              {/* Area Under Curve */}
-              {svgPathArea && (
-                <path d={svgPathArea} fill="url(#chartGradient)" />
-              )}
-
-              {/* Line Curve */}
-              {svgPathLine && (
-                <path d={svgPathLine} fill="none" stroke="#EE4D2D" strokeWidth="2" strokeLinecap="round" />
-              )}
-
-              {/* Interactive Data Points */}
-              {svgCoordinates.map((coord, idx) => (
-                <g key={idx}>
-                  <circle
-                    cx={coord.x}
-                    cy={coord.y}
-                    r="3.5"
-                    fill="#FFFFFF"
-                    stroke="#EE4D2D"
-                    strokeWidth="2"
-                    className="transition-all hover:r-5 cursor-pointer"
-                    onMouseEnter={() => {
-                      const displayVal = selectedMetric === "faturamento" || selectedMetric === "comissoes"
-                        ? `R$ ${coord.val.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                        : `${coord.val} pedidos`;
-                      setHoveredPoint({ label: coord.label, value: displayVal });
-                    }}
-                    onMouseLeave={() => setHoveredPoint(null)}
-                  />
-                  {/* Hour labels below x-axis */}
-                  <text
-                    x={coord.x}
-                    y="170"
-                    textAnchor="middle"
-                    className="text-[10px] fill-slate-400 font-mono-code"
-                  >
-                    {coord.label}
-                  </text>
-                </g>
-              ))}
-            </svg>
-          </div>
-        </div>
+                <ArrowRight className="size-4 shrink-0 text-slate-500 group-hover:text-orange-800" aria-hidden="true" />
+              </button>
+            </li>)}
+          </ul>
+        </section>
       </div>
 
-      {/* Two-Column Section: Real-Time Sales Stream & Channels / Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left Column (7 cols): Feed de Vendas em Tempo Real */}
-        <div className="lg:col-span-7 bg-white p-5 rounded-xl border border-slate-200/80 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm sm:text-base font-semibold text-slate-900 font-display">
-                  Vendas em Tempo Real
-                </h3>
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              </div>
-              <p className="text-xs text-slate-500">
-                Transmissão direta dos pedidos originados nos canais conectados
-              </p>
-            </div>
+      <section aria-label="Atalhos de criação" className="ss-panel grid divide-y divide-slate-200 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+        {shortcuts.map(({ tab, title, note, Icon }) => <button key={tab} type="button"
+          onClick={() => onNavigateTab(tab, undefined, tab === "divulgacao" ? "automatica" : undefined)}
+          className="group flex w-full cursor-pointer items-center gap-3 rounded-lg px-4 py-3.5 text-left sm:px-5 motion-safe:transition-colors hover:bg-slate-50">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-800"><Icon className="size-4" aria-hidden="true" /></span>
+          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-900">{title}</span><span className="mt-1 block text-xs leading-snug text-slate-600">{note}</span></span>
+          <ArrowRight className="size-4 shrink-0 text-slate-500 group-hover:text-orange-800" aria-hidden="true" />
+        </button>)}
+      </section>
 
-            <button
-              onClick={() => onNavigateTab("financeiro")}
-              className="text-xs font-medium text-[#EE4D2D] hover:underline flex items-center gap-1 cursor-pointer"
-            >
-              <span>Ver extrato completo</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+      <section aria-labelledby="overview-heading" className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
+          <h2 id="overview-heading" className="text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">Seus resultados</h2>
+          <div className="flex flex-wrap items-center gap-2" aria-label="Opções de resultados">
+            <label>
+              <span className="sr-only">Período dos resultados</span>
+              <select value={period} onChange={event => setPeriod(event.target.value as DashboardPeriod)}
+                className="min-h-11 max-w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm font-medium text-slate-800">
+                {Object.entries(periods).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>
+            <button type="button" className="ss-icon-button" aria-label="Ocultar valores" aria-pressed={hideValues} title={hideValues ? "Mostrar valores" : "Ocultar valores"} onClick={() => setHideValues(value => !value)}>
+              {hideValues ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
             </button>
-          </div>
-
-          {/* Transactions List */}
-          <div className="divide-y divide-slate-100 border border-slate-100 rounded-lg overflow-hidden">
-            {state.transactions.slice(0, 5).map((tx) => {
-              const isPending = tx.status === "pendente";
-              return (
-                <div
-                  key={tx.id}
-                  className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60 transition-colors"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <img
-                      src={tx.imageUrl || "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=120&q=80"}
-                      alt={tx.product}
-                      referrerPolicy="no-referrer"
-                      className="w-10 h-10 rounded-md object-cover border border-slate-200/70 shrink-0"
-                    />
-                    <div className="min-w-0">
-                      <div className="font-medium text-xs text-slate-900 truncate">
-                        {tx.product}
-                      </div>
-                      <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
-                        <span className="text-slate-700">{tx.channel}</span>
-                        <span>·</span>
-                        <span className="font-mono-code">{tx.date}</span>
-                      </div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">
-                        Venda: <strong className="text-slate-800 font-mono-code">{formatCurrency(tx.saleAmount || (tx.amount * 6.5))}</strong>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                    <div className="text-left sm:text-right">
-                      <div className="text-xs font-mono-code font-semibold text-emerald-600">
-                        +{formatCurrency(tx.amount)}
-                      </div>
-                      <div className="text-[10px] mt-0.5">
-                        {isPending ? (
-                          <span className="text-slate-500 flex items-center gap-1 sm:justify-end">
-                            <Clock className="w-3 h-3 text-amber-600" />
-                            Saldo Pendente
-                          </span>
-                        ) : (
-                          <span className="text-emerald-700 font-medium flex items-center gap-1 sm:justify-end">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                            Liberado p/ Saque
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Action button: test customer delivery release */}
-                    {isPending && (
-                      <button
-                        onClick={() => releaseDeliveredSale(tx.id)}
-                        className="px-2 py-1 rounded bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 text-[11px] font-medium border border-slate-200 hover:border-emerald-200 transition-colors cursor-pointer"
-                        title="Simular confirmação de recebimento pelo cliente para liberar o saldo"
-                      >
-                        Liberar Saque
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="p-3 bg-slate-50 rounded-lg border border-slate-200/60 flex items-start gap-2.5 text-xs text-slate-600">
-            <Truck className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
-            <div className="leading-relaxed">
-              {promotional?<><strong className="text-slate-800 font-medium">Comissões por divulgação:</strong> Liberação imediata. Solicite o saque ao atingir {formatCurrency((promotion?.wallet.minimum_withdrawal_cents??15000)/100)}. O pagamento é realizado pela equipe da {BRAND_NAME}.</>:<><strong className="text-slate-800 font-medium">Regra de Liberação:</strong> As comissões de produtos seguem a confirmação de entrega.</>}
-
-            </div>
+            <button type="button" aria-label="Atualizar resultados" title="Atualizar resultados" className="ss-icon-button" disabled={refreshing} onClick={() => { void refresh(); }}>
+              <RefreshCw className={`size-4 ${refreshing ? "motion-safe:animate-spin" : ""}`} aria-hidden="true" />
+            </button>
+            <span className="sr-only" role="status">{refreshing ? "Atualizando resultados…" : feedback}</span>
           </div>
         </div>
-
-        {/* Right Column (5 cols): Channels & Fast Actions */}
-        <div className="lg:col-span-5 space-y-5">
-          {/* Channel Breakdown */}
-          <div className="bg-white p-5 rounded-xl border border-slate-200/80 shadow-xs space-y-4">
-            <h3 className="text-sm sm:text-base font-semibold text-slate-900 font-display">
-              Desempenho por Canal de Venda
-            </h3>
-
-            <div className="space-y-3.5 text-xs">
-              <div>
-                <div className="flex justify-between text-slate-600 mb-1">
-                  <span>Shopee Afiliados (Links Diretos)</span>
-                  <span className="font-mono-code font-semibold text-slate-900">48% · {formatCurrency(state.faturamentoDiario * 0.48)}</span>
-                </div>
-                <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-[#EE4D2D] h-full rounded-full w-[48%]" />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-slate-600 mb-1">
-                  <span>TikTok Shop (Vídeos Minerados)</span>
-                  <span className="font-mono-code font-semibold text-slate-900">34% · {formatCurrency(state.faturamentoDiario * 0.34)}</span>
-                </div>
-                <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-slate-900 h-full rounded-full w-[34%]" />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-slate-600 mb-1">
-                  <span>Grupos de WhatsApp & Telegram VIP</span>
-                  <span className="font-mono-code font-semibold text-slate-900">18% · {formatCurrency(state.faturamentoDiario * 0.18)}</span>
-                </div>
-                <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-emerald-500 h-full rounded-full w-[18%]" />
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-2 border-t border-slate-100">
-              <button
-                onClick={() => onNavigateTab("divulgacao")}
-                className="w-full py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Disparar Ofertas nos Grupos</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Quick Actions Card */}
-          <div className="bg-white p-5 rounded-xl border border-slate-200/80 shadow-xs space-y-3">
-            <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              Ações Rápidas de Alta Escala
-            </h3>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => onNavigateTab("catalogo")}
-                className="p-3 rounded-lg border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-left transition-colors cursor-pointer group"
-              >
-                <Package className="w-4 h-4 text-[#EE4D2D] mb-1.5" />
-                <div className="text-xs font-semibold text-slate-900">
-                  Explorar Catálogo
-                </div>
-                <div className="text-[11px] text-slate-500">
-                  +14.000 produtos
-                </div>
-              </button>
-
-              <button
-                onClick={() => onNavigateTab("gerar-videos")}
-                className="p-3 rounded-lg border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-left transition-colors cursor-pointer group"
-              >
-                <Video className="w-4 h-4 text-[#EE4D2D] mb-1.5" />
-                <div className="text-xs font-semibold text-slate-900">
-                  Criar vídeo com IA
-                </div>
-                <div className="text-[11px] text-slate-500">
-                  Roteiros virais
-                </div>
-              </button>
-            </div>
-
-            <button
-              onClick={() => onNavigateTab("financeiro")}
-              className="w-full py-2 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs border border-emerald-200/80 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <DollarSign className="w-3.5 h-3.5 text-emerald-700" />
-              <span>{isShopGoOwner ? "Abrir Financeiro" : `Solicitar Saque PIX (${formatCurrency(available)})`}</span>
-            </button>
+        {issue && <p role="alert" className="text-sm text-red-800">Alguns dados ficaram indisponíveis. Use Atualizar resultados para tentar novamente.</p>}
+        <div className="ss-panel">
+          <dl className="grid grid-cols-2 sm:grid-cols-4">
+            {metrics.map(({ label, value, note, busy }, index) => <div key={label} className={`min-w-0 border-slate-200 px-3 py-4 sm:px-5 ${index % 2 ? "border-l" : ""} ${index > 1 ? "border-t sm:border-t-0" : ""} ${index === 2 ? "sm:border-l" : ""}`}>
+              <dt className="text-xs font-semibold text-slate-700 sm:text-sm">{label}</dt>
+              <dd className={`ss-metric mt-1 break-words text-lg font-semibold tracking-tight sm:text-[1.65rem] ${index === 0 ? "text-orange-800" : "text-slate-900"}`}>
+                {busy ? <span className="inline-block h-5 w-3/4 max-w-24 rounded bg-slate-100 motion-safe:animate-pulse"><span className="sr-only">Carregando</span></span> : value}
+              </dd>
+              <dd className="mt-1 text-xs leading-snug text-slate-600">{note}</dd>
+            </div>)}
+          </dl>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 border-t border-slate-200 px-3 sm:px-5">
+            {showBalance && wallet ? <p className="py-2 text-xs text-slate-600">Saldo disponível para saque <strong className="ss-metric ml-1 font-semibold text-slate-900">{moneyText(wallet.available_cents)}</strong></p>
+              : <p className="py-2 text-xs text-slate-600">Consulte o saldo e o extrato no Financeiro.</p>}
+            <button type="button" className="ss-link" onClick={() => onNavigateTab("financeiro")}>Abrir financeiro <ArrowUpRight className="size-3.5" aria-hidden="true" /></button>
           </div>
         </div>
+      </section>
+
+      <div className="grid items-start gap-4 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-7">
+          <DashboardTrend points={activity.buckets} period={periods[period]} hideValues={hideValues}
+            loading={{ comissoes: Boolean(account && rewards?.loading), pedidos: Boolean(account && manual.loading) }}
+            error={{ comissoes: Boolean(account && rewards?.error), pedidos: Boolean(account && manual.error) }}
+            partial={{ comissoes: commissionPartial, pedidos: orders.length >= 100 }} />
+        </div>
+        <section className="ss-panel min-w-0 px-4 py-5 sm:p-6 lg:col-span-5" aria-labelledby="activity-heading">
+          <h2 id="activity-heading" className="ss-heading">Atividade recente</h2>
+          {activity.events.length ? <ul className="mt-3 divide-y divide-slate-100">
+            {activity.events.slice(0, 5).map(event => <li key={`${event.kind}-${event.id}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 py-2.5">
+              <div className="min-w-0">
+                <p className="break-words text-sm font-semibold text-slate-900">{event.product}</p>
+                <p className="mt-1 text-xs text-slate-600">{event.kind === "commission" ? "Comissão de divulgação" : "Pedido"} · {activityDate.format(event.timestamp)}</p>
+              </div>
+              <div className="max-w-28 text-right">
+                <p className="ss-metric break-words text-sm font-semibold text-slate-900">{event.kind === "commission" ? moneyText(event.cents) : `${countText(event.quantity)} un.`}</p>
+                <p className="mt-1 text-xs text-slate-600">{event.status}</p>
+              </div>
+            </li>)}
+          </ul> : <p className="mt-4 text-sm leading-relaxed text-slate-600" role={loading ? "status" : undefined}>
+            {loading ? "Carregando atividade…" : issue ? "A atividade está temporariamente indisponível." : "Seus pedidos e comissões aparecem aqui quando forem registrados."}
+          </p>}
+        </section>
       </div>
 
-      {/* Top Performing Shopee & TikTok Products (Tabular & Clean) */}
-      <div className="bg-white p-5 rounded-xl border border-slate-200/80 shadow-xs space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-sm sm:text-base font-semibold text-slate-900 font-display">
-              Produtos Mais Vendidos no Ecossistema
-            </h3>
-            <p className="text-xs text-slate-500">
-              Produtos com pronta-entrega nacional e margem garantida para afiliados
-            </p>
-          </div>
-
-          <button
-            onClick={() => onNavigateTab("catalogo")}
-            className="text-xs font-medium text-[#EE4D2D] hover:underline cursor-pointer"
-          >
-            Ver todos no catálogo →
-          </button>
+      <section aria-labelledby="channels-heading" className="ss-panel px-4 py-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
+          <h2 id="channels-heading" className="ss-heading">Canais de venda</h2>
+          <button type="button" className="ss-link" onClick={() => onNavigateTab("conexoes")}>Gerenciar integrações <ArrowUpRight className="size-3.5" aria-hidden="true" /></button>
         </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-200/80 text-slate-500 font-medium text-[11px]">
-                <th className="pb-2.5 pl-2 font-normal">#</th>
-                <th className="pb-2.5 font-normal">Produto</th>
-                <th className="pb-2.5 font-normal">Categoria</th>
-                <th className="pb-2.5 font-normal">Vendas</th>
-                <th className="pb-2.5 font-normal">Preço</th>
-                <th className="pb-2.5 font-normal text-right">Comissão / unid</th>
-                <th className="pb-2.5 pr-2 font-normal text-right">Ação</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {PRODUCTS.slice(0, 5).map((product, idx) => (
-                <tr key={product.id} className="hover:bg-slate-50/70 transition-colors">
-                  <td className="py-2.5 pl-2 font-mono-code font-semibold text-slate-400">
-                    {idx + 1}
-                  </td>
-                  <td className="py-2.5">
-                    <div className="flex items-center gap-2.5 min-w-[200px]">
-                      <img
-                        src={product.imageUrl}
-                        alt={product.name}
-                        referrerPolicy="no-referrer"
-                        className="w-8 h-8 rounded object-cover border border-slate-200/70 shrink-0"
-                      />
-                      <span className="font-medium text-slate-800 line-clamp-1">
-                        {product.name}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="py-2.5 text-slate-500">
-                    {product.category}
-                  </td>
-                  <td className="py-2.5 font-mono-code font-medium text-slate-700">
-                    {product.unitsSold}
-                  </td>
-                  <td className="py-2.5 font-mono-code font-semibold text-slate-900">
-                    {formatCurrency(product.price)}
-                  </td>
-                  <td className="py-2.5 font-mono-code font-semibold text-emerald-600 text-right">
-                    {formatCurrency(product.commissionValue)}
-                  </td>
-                  <td className="py-2.5 pr-2 text-right">
-                    <button
-                      onClick={() => onNavigateTab("catalogo", product)}
-                      className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 font-medium text-[11px] transition-colors cursor-pointer"
-                    >
-                      Divulgar
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+        {integrations.loading || integrations.error ? <p role="status" className="mt-2 text-sm text-slate-600">{integrations.loading ? "Carregando os canais…" : integrations.error}</p> : <ul className="mt-1 grid divide-y divide-slate-100 sm:grid-cols-3 sm:gap-5 sm:divide-y-0">
+          {Object.entries(channels).map(([key, label]) => {
+            const saved = integrations.connections[key as keyof typeof channels].isConnected;
+            return <li key={key} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-2.5 text-sm">
+              <span className="font-semibold text-slate-900">{label}</span>
+              <span className={`text-xs ${saved ? "text-emerald-800" : "text-slate-600"}`}>{saved ? "Conta cadastrada" : "Sem conta cadastrada"}</span>
+            </li>;
+          })}
+        </ul>}
+        <p className="text-xs leading-relaxed text-slate-600">O cadastro do canal ajuda a organizar sua operação. Vendas e cliques ainda precisam de dados de origem para aparecer por canal.</p>
+      </section>
     </div>
   );
-};
+}

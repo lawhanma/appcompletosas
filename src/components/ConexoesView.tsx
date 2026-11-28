@@ -1,6 +1,6 @@
 import { BRAND_NAME } from "../brand";
 import {useCloudAccount} from '../context/CloudAccount';
-import {useChannelConnections,ChannelType,ConnectionsStore} from '../hooks/useChannelConnections';
+import type {ChannelType,ConnectionsStore} from '../hooks/useChannelConnections';
 import React, { useState } from "react";
 import { 
   ShoppingBag, 
@@ -14,14 +14,7 @@ import {
   RefreshCw,
   Unlink
 } from "lucide-react";
-import { NavTab, Product } from "../types";
 import { useFinancial } from "../context/FinancialContext";
-
-interface ConexoesViewProps {
-  onNavigateTab?: (tab: NavTab, product?: Product, subTab?: "automatica" | "grupos" | "tiktok") => void;
-}
-
-
 
 interface ChannelConfig {
   id: ChannelType;
@@ -75,9 +68,8 @@ const CHANNELS: Record<ChannelType, ChannelConfig> = {
   }
 };
 
-export const ConexoesView: React.FC<ConexoesViewProps> = () => {
+export const ConexoesView: React.FC<{store:ConnectionsStore}> = ({store}) => {
   const {userEmail}=useFinancial();
-  const store=useChannelConnections();
   const owner=useCloudAccount()?.profile.id||'';
   return <ConnectionsWorkspace key={owner} store={store} userEmail={userEmail||''}/>;
 };
