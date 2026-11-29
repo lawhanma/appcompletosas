@@ -112,16 +112,33 @@ export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (b
       </form>
 
       {presentationAccount && (busy || result) && (
-        <section className="rounded-2xl bg-slate-950 p-5 text-white">
-          <p role="status" className="mb-4 font-semibold">{busy ? `Publicando no ${channels[activeChannel].name}…` : "Divulgações publicadas"}</p>
-          <div className="flex flex-wrap gap-2" aria-hidden="true">
-            {channels.map(({ name, Icon }, index) => (
-              <span key={name} title={name} className={`relative grid size-10 place-items-center rounded-xl transition-colors motion-reduce:transition-none ${index < activeChannel ? "bg-emerald-800 text-white" : index === activeChannel ? "bg-orange-500 text-white" : "bg-slate-800 text-slate-400"}`}>
-                <Icon className="size-5" />
-                {index < activeChannel && <Check className="absolute -right-1 -top-1 size-4 rounded-full bg-emerald-500 p-0.5 text-white" />}
-              </span>
-            ))}
+        <section className="space-y-5 rounded-2xl bg-slate-950 p-5 text-white sm:p-6">
+          <div className="flex items-center gap-4">
+            <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/10">
+              {busy ? <Loader2 aria-hidden="true" className="size-9 text-orange-400 motion-safe:animate-spin" /> : <Check aria-hidden="true" className="size-9 text-emerald-400" />}
+            </div>
+            <div>
+              <p className="text-sm text-slate-300">{busy ? `Rede ${activeChannel + 1} de ${channels.length}` : "6 de 6 redes"}</p>
+              <h3 role="status" className="text-xl font-bold leading-tight">{busy ? `Publicando no ${channels[activeChannel].name}…` : "Divulgações publicadas"}</h3>
+            </div>
           </div>
+          <div role="progressbar" aria-label="Progresso da divulgação" aria-valuenow={progress ?? 100} aria-valuemin={0} aria-valuemax={100} className="h-2 overflow-hidden rounded-full bg-slate-700">
+            <div className="h-full rounded-full bg-orange-400 motion-safe:transition-[width]" style={{ width: `${progress ?? 100}%` }} />
+          </div>
+          <ol className="grid gap-2 sm:grid-cols-2">
+            {channels.map(({ name, Icon }, index) => {
+              const current = index === activeChannel;
+              const done = index < activeChannel;
+              return (
+                <li key={name} aria-current={current ? "step" : undefined} className={`flex items-center gap-3 rounded-xl border p-3 ${current ? "border-orange-400 bg-orange-500/20" : "border-slate-700 bg-slate-900"}`}>
+                  <Icon aria-hidden="true" className={`size-6 shrink-0 ${current ? "text-orange-300" : done ? "text-emerald-400" : "text-slate-400"}`} />
+                  <div className="flex-1"><p className="font-semibold">{name}</p><p className="text-xs text-slate-300">{current ? "Publicando…" : done ? "Publicado" : "Na fila"}</p></div>
+                  {done && <Check aria-hidden="true" className="size-5 text-emerald-400" />}
+                  {current && <Loader2 aria-hidden="true" className="size-5 text-orange-300 motion-safe:animate-spin" />}
+                </li>
+              );
+            })}
+          </ol>
         </section>
       )}
       {!presentationAccount && progress !== null && <CampaignProgress progress={progress} productName={product.name} />}
