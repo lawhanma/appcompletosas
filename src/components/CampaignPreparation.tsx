@@ -102,6 +102,7 @@ export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (b
         <p className="text-sm text-slate-600">Prepare a oferta com seu link e escolha onde compartilhar.</p>
         <CampaignProfileField {...profilePicker.fieldProps} disabled={busy} />
         <AffiliateLinkField value={link} onChange={value => { setLink(value); setError(""); }} error={error} disabled={busy} />
+        {presentationAccount && <p className="text-sm font-semibold text-slate-700">Sua inteligência artificial, que publica automaticamente nas redes sociais.</p>}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="text-sm font-medium text-slate-600">{hasUnlimitedAiCredits ? "Créditos ilimitados" : state.aiCredits === 1 ? "1 crédito disponível" : `${state.aiCredits} créditos disponíveis`}</span>
           <button type="submit" disabled={busy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-60">
@@ -125,16 +126,15 @@ export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (b
           <div role="progressbar" aria-label="Progresso da divulgação" aria-valuenow={progress ?? 100} aria-valuemin={0} aria-valuemax={100} className="h-2 overflow-hidden rounded-full bg-slate-700">
             <div className="h-full rounded-full bg-orange-400 motion-safe:transition-[width]" style={{ width: `${progress ?? 100}%` }} />
           </div>
-          <ol className="grid gap-2 sm:grid-cols-2">
+          <ol aria-label="Redes sociais" className="grid grid-cols-6 gap-1.5 sm:gap-2">
             {channels.map(({ name, Icon }, index) => {
               const current = index === activeChannel;
               const done = index < activeChannel;
               return (
-                <li key={name} aria-current={current ? "step" : undefined} className={`flex items-center gap-3 rounded-xl border p-3 ${current ? "border-orange-400 bg-orange-500/20" : "border-slate-700 bg-slate-900"}`}>
-                  <Icon aria-hidden="true" className={`size-6 shrink-0 ${current ? "text-orange-300" : done ? "text-emerald-400" : "text-slate-400"}`} />
-                  <div className="flex-1"><p className="font-semibold">{name}</p><p className="text-xs text-slate-300">{current ? "Publicando…" : done ? "Publicado" : "Na fila"}</p></div>
-                  {done && <Check aria-hidden="true" className="size-5 text-emerald-400" />}
-                  {current && <Loader2 aria-hidden="true" className="size-5 text-orange-300 motion-safe:animate-spin" />}
+                <li key={name} title={name} aria-current={current ? "step" : undefined} className={`relative grid h-11 min-w-0 place-items-center rounded-xl border motion-safe:transition-colors ${current ? "border-orange-300 bg-orange-500 text-white ring-2 ring-orange-400/40" : done ? "border-emerald-800 bg-emerald-950 text-emerald-300" : "border-slate-700 bg-slate-900 text-slate-400"}`}>
+                  <Icon aria-hidden="true" className="size-5" />
+                  <span className="sr-only">{name} — {current ? "Publicando" : done ? "Publicado" : "Na fila"}</span>
+                  {done && <Check aria-hidden="true" className="absolute -right-1 -top-1 size-4 rounded-full bg-emerald-400 p-0.5 text-slate-950" />}
                 </li>
               );
             })}
