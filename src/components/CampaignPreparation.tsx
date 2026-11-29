@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Copy, ExternalLink, Loader2, Facebook, Instagram, MessageCircle, Music2, Video, AtSign, Sparkles } from "lucide-react";
+import { Check, Copy, ExternalLink, Loader2, Facebook, Instagram, MessageCircle, Music2, Video, AtSign, Sparkles } from "lucide-react";
 import { AffiliateLinkField } from "./AffiliateLinkField";
 import { CampaignProfileField } from "./CampaignProfileField";
 import { CreditRenewalModal } from "./CreditRenewalModal";
@@ -36,6 +36,7 @@ export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (b
   const timer = useRef<number | undefined>(undefined);
   const latest = useRef({ consumeAiCredit, onBusyChange });
   latest.current = { consumeAiCredit, onBusyChange };
+  const activeChannel = Math.floor((progress ?? 100) * channels.length / 100);
   const busy = progress !== null;
   const outOfCredits = !hasUnlimitedAiCredits && state.aiCredits <= 0;
 
@@ -110,20 +111,22 @@ export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (b
         </div>
       </form>
 
-      {progress !== null && (presentationAccount ? (
+      {presentationAccount && (busy || result) && (
         <section className="rounded-2xl bg-slate-950 p-5 text-white">
-          <p role="status" className="mb-4 font-semibold">Preparando publicação para {channels[Math.floor(progress * channels.length / 100)].name}</p>
+          <p role="status" className="mb-4 font-semibold">{busy ? `Publicando no ${channels[activeChannel].name}…` : "Divulgações publicadas"}</p>
           <div className="flex flex-wrap gap-2" aria-hidden="true">
             {channels.map(({ name, Icon }, index) => (
-              <span key={name} className={`grid size-10 place-items-center rounded-xl transition-colors motion-reduce:transition-none ${index === Math.floor(progress * channels.length / 100) ? "bg-orange-500 text-white" : "bg-slate-800 text-slate-400"}`}>
+              <span key={name} title={name} className={`relative grid size-10 place-items-center rounded-xl transition-colors motion-reduce:transition-none ${index < activeChannel ? "bg-emerald-800 text-white" : index === activeChannel ? "bg-orange-500 text-white" : "bg-slate-800 text-slate-400"}`}>
                 <Icon className="size-5" />
+                {index < activeChannel && <Check className="absolute -right-1 -top-1 size-4 rounded-full bg-emerald-500 p-0.5 text-white" />}
               </span>
             ))}
           </div>
         </section>
-      ) : <CampaignProgress progress={progress} productName={product.name} />)}
+      )}
+      {!presentationAccount && progress !== null && <CampaignProgress progress={progress} productName={product.name} />}
 
-      {result && (
+      {result && !presentationAccount && (
         <section aria-label="Oferta pronta" className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
           <h3 role="status" className="font-semibold text-slate-900">Oferta pronta para compartilhar</h3>
           {result.profile && <p className="text-sm text-slate-600">{result.profile}</p>}
