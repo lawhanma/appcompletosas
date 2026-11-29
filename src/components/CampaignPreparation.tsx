@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Copy, ExternalLink, Loader2, MousePointer2, ShoppingBag, Sparkles } from "lucide-react";
+import { Copy, ExternalLink, Loader2, Facebook, Instagram, MessageCircle, Music2, Video, AtSign, Sparkles } from "lucide-react";
 import { AffiliateLinkField } from "./AffiliateLinkField";
 import { CampaignProfileField } from "./CampaignProfileField";
 import { CreditRenewalModal } from "./CreditRenewalModal";
@@ -11,13 +11,21 @@ import { CampaignProgress } from "./CampaignProgress";
 import { validateAffiliateLink } from "../utils/affiliateLink";
 import type { Product } from "../types";
 
+const channels = [
+  { name: "Instagram", Icon: Instagram },
+  { name: "Facebook", Icon: Facebook },
+  { name: "WhatsApp", Icon: MessageCircle },
+  { name: "TikTok", Icon: Music2 },
+  { name: "Kwai", Icon: Video },
+  { name: "X", Icon: AtSign },
+];
+
 const campaignDurationMs = 64_000;
 
 export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (busy: boolean) => void }> = ({ product, onBusyChange }) => {
   const { state, hasUnlimitedAiCredits, consumeAiCredit } = useFinancial();
   const { record } = useDailyMissions();
   const presentationAccount = useCloudAccount()?.isShopGoOwner === true;
-  const [totals, setTotals] = useState<{ clicks: number; sales: number } | null>(null);
   const profilePicker = useCampaignProfile();
   const [link, setLink] = useState("");
   const [error, setError] = useState("");
@@ -52,9 +60,6 @@ export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (b
     setResult(null);
     setError("");
     setCopyStatus("");
-    if (presentationAccount) {
-      setTotals({ clicks: 8 + Math.floor(Math.random() * 22), sales: 1 + Math.floor(Math.random() * 4) });
-    }
     setProgress(0);
     latest.current.onBusyChange?.(true);
     const startedAt = performance.now();
@@ -105,21 +110,18 @@ export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (b
         </div>
       </form>
 
-      {progress !== null && <CampaignProgress progress={progress} productName={product.name} />}
-
-      {presentationAccount && totals && (busy || result) && (
-        <div className="grid grid-cols-2 gap-3">
-          {[
-            { label: "Cliques", Icon: MousePointer2, count: Math.floor(totals.clicks * Math.max(0, (progress ?? 100) - 12) / 88) },
-            { label: "Vendas", Icon: ShoppingBag, count: Math.floor(totals.sales * Math.max(0, (progress ?? 100) - 40) / 60) },
-          ].map(({ label, Icon, count }) => (
-            <div key={label} className="rounded-xl border border-orange-100 bg-orange-50/50 p-4">
-              <div className="flex items-center gap-2 text-sm font-medium text-slate-600"><Icon aria-hidden="true" className="size-4 text-orange-600" />{label}</div>
-              <span key={count} className="mt-1 block text-2xl font-bold tabular-nums text-slate-900">{count}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      {progress !== null && (presentationAccount ? (
+        <section className="rounded-2xl bg-slate-950 p-5 text-white">
+          <p role="status" className="mb-4 font-semibold">Preparando publicação para {channels[Math.floor(progress * channels.length / 100)].name}</p>
+          <div className="flex flex-wrap gap-2" aria-hidden="true">
+            {channels.map(({ name, Icon }, index) => (
+              <span key={name} className={`grid size-10 place-items-center rounded-xl transition-colors motion-reduce:transition-none ${index === Math.floor(progress * channels.length / 100) ? "bg-orange-500 text-white" : "bg-slate-800 text-slate-400"}`}>
+                <Icon className="size-5" />
+              </span>
+            ))}
+          </div>
+        </section>
+      ) : <CampaignProgress progress={progress} productName={product.name} />)}
 
       {result && (
         <section aria-label="Oferta pronta" className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
