@@ -24,8 +24,22 @@ import {
 export const FinanceiroView:React.FC=()=>{
  const rewards=usePromotionRewards(),account=useCloudAccount();
  if (account?.isShopGoOwner) {
-  if (rewards?.wallet.enabled) return <PromotionFinancialPanel />;
-  return <div className="space-y-4"><h1 className="text-2xl font-semibold text-slate-950">Financeiro e comissões</h1><PromotionBalanceSummary /></div>;
+  const presentationCommission = new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  }).format(7340.50);
+
+  return (
+    <div className="space-y-4">
+      <section aria-labelledby="presentation-commission" className="rounded-2xl border border-slate-200 bg-white p-5">
+        <h2 id="presentation-commission" className="text-sm font-semibold text-slate-700">Saldo de comissão demonstrativo</h2>
+        <p className="mt-2 text-2xl font-bold tabular-nums text-slate-950">{presentationCommission}</p>
+      </section>
+      {rewards?.wallet.enabled
+        ? <PromotionFinancialPanel />
+        : <><h1 className="text-2xl font-semibold text-slate-950">Financeiro e comissões</h1><PromotionBalanceSummary /></>}
+    </div>
+  );
  }
  if((account?.membership.plan==='standard'||account?.membership.plan==='free')&&rewards){
   if(rewards.loading)return <p role="status" className="p-6 text-sm text-slate-500">Carregando financeiro…</p>;
