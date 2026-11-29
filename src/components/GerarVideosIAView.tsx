@@ -781,7 +781,7 @@ Legenda Sugerida: ${videoData.caption || "Link direto com desconto nos comentár
             >
               {isGeneratingFlowPrompt ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 aria-hidden="true" className="size-4 stroke-[1.5] motion-safe:animate-spin" />
                   <span>Carregando Prompt...</span>
                 </>
               ) : (
@@ -794,13 +794,13 @@ Legenda Sugerida: ${videoData.caption || "Link direto com desconto nos comentár
 
             {/* Animação de Carregando Prompt */}
             {isGeneratingFlowPrompt && (
-              <div className="w-full p-4 rounded-2xl bg-white border border-orange-200 shadow-lg shadow-orange-500/10 space-y-3">
+              <div className="w-full space-y-3 rounded-xl border border-slate-200 bg-white p-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#FF5722] flex items-center justify-center shrink-0">
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                  <div className="grid size-9 shrink-0 place-items-center rounded-full bg-orange-50 text-orange-600">
+                    <Loader2 aria-hidden="true" className="size-5 stroke-[1.5] motion-safe:animate-spin" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-black text-slate-900 flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-semibold text-slate-900">
                       <span>Gerando prompt do vídeo…</span>
                       <span className="text-[10px] text-[#FF5722] font-extrabold bg-orange-50 px-2 py-0.5 rounded">
                         {flowGenerationStep === 1 && "Passo 1/3"}
@@ -808,7 +808,7 @@ Legenda Sugerida: ${videoData.caption || "Link direto com desconto nos comentár
                         {flowGenerationStep >= 3 && "Passo 3/3"}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                    <p className="mt-0.5 text-xs text-slate-600">
                       {flowGenerationStep === 1 && "Analisando produto e especificações técnicas..."}
                       {flowGenerationStep === 2 && "Incorporando instruções do prompt personalizado..."}
                       {flowGenerationStep >= 3 && "Organizando as instruções de câmera e edição…"}
@@ -817,7 +817,7 @@ Legenda Sugerida: ${videoData.caption || "Link direto com desconto nos comentár
                 </div>
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                   <div 
-                    className="bg-gradient-to-r from-orange-500 to-[#FF5722] h-full rounded-full transition-all duration-500"
+                    className="h-full rounded-full bg-orange-500 motion-safe:transition-[width] motion-safe:duration-500"
                     style={{ width: `${flowGenerationStep * 33.3}%` }}
                   />
                 </div>

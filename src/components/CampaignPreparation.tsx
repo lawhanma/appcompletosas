@@ -34,11 +34,12 @@ export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (b
   const [copyStatus, setCopyStatus] = useState("");
   const [renewalOpen, setRenewalOpen] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  const unlimitedCampaigns = presentationAccount || hasUnlimitedAiCredits;
   const latest = useRef({ consumeAiCredit, onBusyChange });
   latest.current = { consumeAiCredit, onBusyChange };
   const activeChannel = Math.floor((progress ?? 100) * channels.length / 100);
   const busy = progress !== null;
-  const outOfCredits = !hasUnlimitedAiCredits && state.aiCredits <= 0;
+  const outOfCredits = !unlimitedCampaigns && state.aiCredits <= 0;
 
   useEffect(() => () => {
     window.clearInterval(timer.current);
@@ -75,7 +76,7 @@ export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (b
       timer.current = undefined;
       setProgress(null);
       latest.current.onBusyChange?.(false);
-      if (!latest.current.consumeAiCredit()) {
+      if (!unlimitedCampaigns && !latest.current.consumeAiCredit()) {
         setRenewalOpen(true);
         return;
       }
@@ -104,9 +105,9 @@ export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (b
         <AffiliateLinkField value={link} onChange={value => { setLink(value); setError(""); }} error={error} disabled={busy} />
         {presentationAccount && <p className="text-sm font-semibold text-slate-700">Sua inteligência artificial, que publica automaticamente nas redes sociais.</p>}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm font-medium text-slate-600">{hasUnlimitedAiCredits ? "Créditos ilimitados" : state.aiCredits === 1 ? "1 crédito disponível" : `${state.aiCredits} créditos disponíveis`}</span>
+          <span className="text-sm font-medium text-slate-600">{unlimitedCampaigns ? "Divulgações ilimitadas" : state.aiCredits === 1 ? "1 crédito disponível" : `${state.aiCredits} créditos disponíveis`}</span>
           <button type="submit" disabled={busy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-60">
-            {busy ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Sparkles className="size-4" aria-hidden="true" />}
+            {busy ? <Loader2 className="size-4 stroke-[1.5] motion-safe:animate-spin" aria-hidden="true" /> : <Sparkles className="size-4" aria-hidden="true" />}
             {busy ? "Preparando oferta…" : "Divulgação automática"}
           </button>
         </div>
@@ -116,7 +117,7 @@ export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (b
         <section className="space-y-5 rounded-2xl bg-slate-950 p-5 text-white sm:p-6">
           <div className="flex items-center gap-4">
             <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/10">
-              {busy ? <Loader2 aria-hidden="true" className="size-9 text-orange-400 motion-safe:animate-spin" /> : <Check aria-hidden="true" className="size-9 text-emerald-400" />}
+              {busy ? <Loader2 aria-hidden="true" className="size-6 stroke-[1.5] text-orange-300 motion-safe:animate-spin" /> : <Check aria-hidden="true" className="size-9 text-emerald-400" />}
             </div>
             <div>
               <p className="text-sm text-slate-300">{busy ? `Rede ${activeChannel + 1} de ${channels.length}` : "6 de 6 redes"}</p>
