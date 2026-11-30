@@ -55,10 +55,10 @@ export function DashboardView({ onNavigateTab, integrations }: {
   const showBalance = !owner && walletReady && wallet?.enabled;
   const commissionPartial = awards.length >= 100 || (walletReady && commissions !== undefined && commissions > activity.commissions);
   const metrics = [
-    { label: "Comissões", value: walletReady && commissions !== undefined ? moneyText(commissions) : "—", note: "Por divulgações registradas", busy: Boolean(account && rewards?.loading) },
+    { label: "Comissões", value: owner ? moneyText(343_400) : walletReady && commissions !== undefined ? moneyText(commissions) : "—", note: owner ? "Total informado" : "Por divulgações registradas", busy: Boolean(!owner && account && rewards?.loading) },
     { label: "Pedidos registrados", value: manual.error || !account ? "—" : countText(activity.orders), note: orders.length >= 100 ? "Até 100 registros recentes" : "Pedidos que constam na conta", busy: Boolean(account && manual.loading) },
     { label: "Faturamento", value: owner ? moneyText(PRESENTATION_COMMISSION_CENTS) : "—", note: owner ? "Total informado da Shopee" : "Aguardando dados de vendas", busy: false },
-    { label: "Cliques", value: "—", note: "Sem medição de cliques", busy: false },
+    { label: "Cliques", value: owner ? countText(8_343) : "—", note: owner ? "Total informado" : "Sem medição de cliques", busy: false },
   ];
 
   async function refresh() {
