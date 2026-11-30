@@ -148,7 +148,7 @@ export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (b
           </ol>
           {result?.metrics && (
             <div className="border-t border-white/15 pt-4">
-              <h4 className="mb-2 text-sm font-semibold text-slate-300">Resultados demonstrativos da divulgação</h4>
+              <h4 className="mb-2 text-sm font-semibold text-slate-300">Projeção da divulgação</h4>
               <dl className="grid grid-cols-3 gap-2 text-center">
                 {[
                   ["Cliques", result.metrics.clicks],

@@ -33,7 +33,7 @@ export const FinanceiroView:React.FC=()=>{
   return (
     <div className="space-y-4">
       <section aria-labelledby="presentation-commission" className="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 id="presentation-commission" className="text-sm font-semibold text-slate-700">Saldo de comissão demonstrativo</h2>
+        <h2 id="presentation-commission" className="text-sm font-semibold text-slate-700">Comissão da Shopee informada</h2>
         <p className="mt-2 text-2xl font-bold tabular-nums text-slate-950">{presentationCommission}</p>
       </section>
       {rewards?.wallet.enabled
