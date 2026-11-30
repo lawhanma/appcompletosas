@@ -57,7 +57,7 @@ export function DashboardView({ onNavigateTab, integrations }: {
   const metrics = [
     { label: "Comissões", value: walletReady && commissions !== undefined ? moneyText(commissions) : "—", note: "Por divulgações registradas", busy: Boolean(account && rewards?.loading) },
     { label: "Pedidos registrados", value: manual.error || !account ? "—" : countText(activity.orders), note: orders.length >= 100 ? "Até 100 registros recentes" : "Pedidos que constam na conta", busy: Boolean(account && manual.loading) },
-    { label: "Faturamento", value: "—", note: "Aguardando dados de vendas", busy: false },
+    { label: "Faturamento", value: owner ? moneyText(PRESENTATION_COMMISSION_CENTS) : "—", note: owner ? "Total informado da Shopee" : "Aguardando dados de vendas", busy: false },
     { label: "Cliques", value: "—", note: "Sem medição de cliques", busy: false },
   ];
 
@@ -145,8 +145,7 @@ export function DashboardView({ onNavigateTab, integrations }: {
             </div>)}
           </dl>
           <div className="flex flex-wrap items-center justify-between gap-x-3 border-t border-slate-200 px-3 sm:px-5">
-            {owner ? <p className="py-2 text-sm text-slate-700">Comissão da Shopee informada <strong className="ss-metric ml-1 font-semibold text-slate-900">{moneyText(PRESENTATION_COMMISSION_CENTS)}</strong></p>
-              : showBalance && wallet ? <p className="py-2 text-xs text-slate-600">Saldo disponível para saque <strong className="ss-metric ml-1 font-semibold text-slate-900">{moneyText(wallet.available_cents)}</strong></p>
+            {showBalance && wallet ? <p className="py-2 text-xs text-slate-600">Saldo disponível para saque <strong className="ss-metric ml-1 font-semibold text-slate-900">{moneyText(wallet.available_cents)}</strong></p>
               : <p className="py-2 text-xs text-slate-600">Consulte o saldo e o extrato no Financeiro.</p>}
             <button type="button" className="ss-link" onClick={() => onNavigateTab("financeiro")}>Abrir financeiro <ArrowUpRight className="size-3.5" aria-hidden="true" /></button>
           </div>
