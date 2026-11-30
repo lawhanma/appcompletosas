@@ -766,8 +766,8 @@ Legenda Sugerida: ${videoData.caption || "Link direto com desconto nos comentár
               <Sparkles className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">Roteiro e prompt</h2>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600">Depois de gerar o prompt, copie o texto e cole no editor externo para criar o vídeo final.</p>
+              <h2 className="text-base font-bold text-slate-900">Criação de vídeo</h2>
+              <p className="mt-1 text-sm leading-relaxed text-slate-600">Escolha o produto, o formato e a voz do anúncio. Depois, use as instruções geradas pela IA no editor de vídeo para finalizar.</p>
             </div>
           </div>
         {/* Download & Export CTAs */}
