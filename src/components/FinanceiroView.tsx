@@ -1,3 +1,4 @@
+import { PRESENTATION_COMMISSION_CENTS } from "../utils/presentationAccount";
 import { BRAND_NAME } from "../brand";
 import {WithdrawalAnticipation} from './WithdrawalAnticipation';
 import {usePromotionRewards} from '../context/PromotionRewards';
@@ -27,7 +28,7 @@ export const FinanceiroView:React.FC=()=>{
   const presentationCommission = new Intl.NumberFormat("pt-BR", {
     style: "currency",
     currency: "BRL",
-  }).format(7340.50);
+  }).format(PRESENTATION_COMMISSION_CENTS / 100);
 
   return (
     <div className="space-y-4">

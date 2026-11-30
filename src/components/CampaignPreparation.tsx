@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Copy, ExternalLink, Loader2, Facebook, Instagram, MessageCircle, Music2, Video, AtSign, Sparkles } from "lucide-react";
+import { Check, Copy, ExternalLink, Loader2, Sparkles } from "lucide-react";
 import { AffiliateLinkField } from "./AffiliateLinkField";
 import { CampaignProfileField } from "./CampaignProfileField";
 import { CreditRenewalModal } from "./CreditRenewalModal";
@@ -12,14 +12,15 @@ import { validateAffiliateLink } from "../utils/affiliateLink";
 import type { Product } from "../types";
 
 const channels = [
-  { name: "Instagram", Icon: Instagram },
-  { name: "Facebook", Icon: Facebook },
-  { name: "WhatsApp", Icon: MessageCircle },
-  { name: "TikTok", Icon: Music2 },
-  { name: "Kwai", Icon: Video },
-  { name: "X", Icon: AtSign },
+  { name: "Instagram", logo: "/social/instagram.svg" },
+  { name: "Facebook", logo: "/social/facebook.svg" },
+  { name: "WhatsApp", logo: "/social/whatsapp.svg" },
+  { name: "TikTok", logo: "/social/tiktok.svg" },
+  { name: "Kwai", logo: "/social/kwai.svg" },
+  { name: "X", logo: "/social/x.svg" },
 ];
 
+const commissionFormat = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const campaignDurationMs = 64_000;
 
 export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (busy: boolean) => void }> = ({ product, onBusyChange }) => {
@@ -30,7 +31,7 @@ export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (b
   const [link, setLink] = useState("");
   const [error, setError] = useState("");
   const [progress, setProgress] = useState<number | null>(null);
-  const [result, setResult] = useState<{ text: string; profile?: string } | null>(null);
+  const [result, setResult] = useState<{ text: string; profile?: string; metrics?: { clicks: number; sales: number; commission: number } } | null>(null);
   const [copyStatus, setCopyStatus] = useState("");
   const [renewalOpen, setRenewalOpen] = useState(false);
   const timer = useRef<number | undefined>(undefined);
@@ -83,6 +84,11 @@ export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (b
       setResult({
         text: `${product.name}\nConfira o preço e as condições da oferta: ${validLink}`,
         profile: profile?.label,
+        metrics: presentationAccount ? {
+          clicks: 8 + Math.floor(Math.random() * 22),
+          sales: 1 + Math.floor(Math.random() * 4),
+          commission: (3300 + Math.floor(Math.random() * 2101)) / 100,
+        } : undefined,
       });
       record("campaign", `${product.id}:${Date.now()}`);
     }, 250);
@@ -128,18 +134,35 @@ export const CampaignPreparation: React.FC<{ product: Product; onBusyChange?: (b
             <div className="h-full rounded-full bg-orange-400 motion-safe:transition-[width]" style={{ width: `${progress ?? 100}%` }} />
           </div>
           <ol aria-label="Redes sociais" className="grid grid-cols-6 gap-1.5 sm:gap-2">
-            {channels.map(({ name, Icon }, index) => {
+            {channels.map(({ name, logo }, index) => {
               const current = index === activeChannel;
               const done = index < activeChannel;
               return (
                 <li key={name} title={name} aria-current={current ? "step" : undefined} className={`relative grid h-11 min-w-0 place-items-center rounded-xl border motion-safe:transition-colors ${current ? "border-orange-300 bg-orange-500 text-white ring-2 ring-orange-400/40" : done ? "border-emerald-800 bg-emerald-950 text-emerald-300" : "border-slate-700 bg-slate-900 text-slate-400"}`}>
-                  <Icon aria-hidden="true" className="size-5" />
+                  <img src={logo} alt="" className="size-6 rounded-md bg-white p-1 object-contain" />
                   <span className="sr-only">{name} — {current ? "Publicando" : done ? "Publicado" : "Na fila"}</span>
                   {done && <Check aria-hidden="true" className="absolute -right-1 -top-1 size-4 rounded-full bg-emerald-400 p-0.5 text-slate-950" />}
                 </li>
               );
             })}
           </ol>
+          {result?.metrics && (
+            <div className="border-t border-white/15 pt-4">
+              <h4 className="mb-2 text-sm font-semibold text-slate-300">Resultados demonstrativos da divulgação</h4>
+              <dl className="grid grid-cols-3 gap-2 text-center">
+                {[
+                  ["Cliques", result.metrics.clicks],
+                  ["Vendas", result.metrics.sales],
+                  ["Comissão", commissionFormat.format(result.metrics.commission)],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-lg bg-white/10 px-1 py-2">
+                    <dt className="text-xs text-slate-300">{label}</dt>
+                    <dd className="font-semibold tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
         </section>
       )}
       {!presentationAccount && progress !== null && <CampaignProgress progress={progress} productName={product.name} />}

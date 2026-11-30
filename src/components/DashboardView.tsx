@@ -1,3 +1,4 @@
+import { PRESENTATION_COMMISSION_CENTS } from "../utils/presentationAccount";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight, Eye, EyeOff, Film, Megaphone, Package, RefreshCw } from "lucide-react";
 import type { NavTab, Product } from "../types";
@@ -144,7 +145,8 @@ export function DashboardView({ onNavigateTab, integrations }: {
             </div>)}
           </dl>
           <div className="flex flex-wrap items-center justify-between gap-x-3 border-t border-slate-200 px-3 sm:px-5">
-            {showBalance && wallet ? <p className="py-2 text-xs text-slate-600">Saldo disponível para saque <strong className="ss-metric ml-1 font-semibold text-slate-900">{moneyText(wallet.available_cents)}</strong></p>
+            {owner ? <p className="py-2 text-sm text-slate-700">Saldo de comissão demonstrativo <strong className="ss-metric ml-1 font-semibold text-slate-900">{moneyText(PRESENTATION_COMMISSION_CENTS)}</strong></p>
+              : showBalance && wallet ? <p className="py-2 text-xs text-slate-600">Saldo disponível para saque <strong className="ss-metric ml-1 font-semibold text-slate-900">{moneyText(wallet.available_cents)}</strong></p>
               : <p className="py-2 text-xs text-slate-600">Consulte o saldo e o extrato no Financeiro.</p>}
             <button type="button" className="ss-link" onClick={() => onNavigateTab("financeiro")}>Abrir financeiro <ArrowUpRight className="size-3.5" aria-hidden="true" /></button>
           </div>

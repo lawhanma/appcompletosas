@@ -787,7 +787,7 @@ Legenda Sugerida: ${videoData.caption || "Link direto com desconto nos comentár
               ) : (
                 <>
                   <Sparkles className="w-4 h-4 fill-white animate-pulse" />
-                  <span>Gerar prompt do vídeo</span>
+                  <span>GERAR VÍDEO COM I.A</span>
                 </>
               )}
             </button>
