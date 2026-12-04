@@ -336,6 +336,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
               )}
             </button>
           </form>
+
+          <div className="mt-5 space-y-2.5 border-t border-slate-200 pt-4 text-center">
+            <p className="text-sm text-slate-600">Ainda não tem um plano da {BRAND_NAME}?</p>
+            <a
+              href="https://oferta.shopsell.shop/"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-orange-200 bg-orange-50 px-4 py-2 text-sm font-semibold text-orange-900 hover:bg-orange-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+            >
+              Pegue seu acesso
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
         {/* Security Footer Note */}
