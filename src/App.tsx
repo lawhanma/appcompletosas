@@ -1,5 +1,4 @@
 import { DEFAULT_AFFILIATE_NAME } from "./brand";
-import { GuestWorkspace } from "./components/GuestWorkspace";
 import {AppErrorBoundary} from "./components/AppErrorBoundary";
 import {PromotionRewardsProvider} from './context/PromotionRewards';
 import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
@@ -230,7 +229,6 @@ function AppContent() {
 }
 
 export default function App() {
-  if (window.location.pathname.replace(/\/$/, "") === "/visitante") return <GuestWorkspace />;
   return (
     <CloudAccountGate>
       <PromotionRewardsProvider><FinancialProvider>
