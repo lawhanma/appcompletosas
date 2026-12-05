@@ -114,5 +114,6 @@ export function CloudAccountGate({children}: {children: React.ReactNode}) {
 function Notice({title,text,children}: {title:string;text?:string;children?:React.ReactNode}) {
   return <main className="min-h-screen bg-slate-50 flex items-center justify-center p-6"><section className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-6 space-y-4">
     <h1 className="text-xl font-bold">{title}</h1>{text&&<p className="text-sm text-slate-600" role="status">{text}</p>}{children}
+    <a href="/visitante" className="block w-fit rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">Entrar como visitante</a>
   </section></main>;
 }

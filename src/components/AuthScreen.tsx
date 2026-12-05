@@ -338,6 +338,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
           </form>
 
           <div className="mt-5 space-y-2.5 border-t border-slate-200 pt-4 text-center">
+            <a href="/visitante" className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+              Entrar como visitante
+            </a>
             <p className="text-sm text-slate-600">Ainda não tem um plano da {BRAND_NAME}?</p>
             <a
               href="https://oferta.shopsell.shop/"
