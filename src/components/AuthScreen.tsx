@@ -1,6 +1,7 @@
 import { BRAND_NAME, DEFAULT_AFFILIATE_NAME } from "../brand";
 import React, { useState, useEffect, useRef } from "react";
 import { ShopSellLogo } from "./ShopSellLogo";
+import { PurchaseCodeAccess } from "./PurchaseCodeAccess";
 import { internalDb, ALLOWED_CODES } from "../utils/internalDb";
 import { supabase } from "../lib/supabase";
 import { authErrorMessage } from "../utils/authError";
@@ -338,6 +339,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
           </form>
 
           <div className="mt-5 space-y-2.5 border-t border-slate-200 pt-4 text-center">
+            <PurchaseCodeAccess />
             <p className="text-sm text-slate-600">Ainda não tem um plano da {BRAND_NAME}?</p>
             <a
               href="https://oferta.shopsell.shop/"

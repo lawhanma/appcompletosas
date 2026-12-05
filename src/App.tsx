@@ -1,4 +1,5 @@
 import { DEFAULT_AFFILIATE_NAME } from "./brand";
+import { TemporaryWorkspace } from "./components/TemporaryWorkspace";
 import {AppErrorBoundary} from "./components/AppErrorBoundary";
 import {PromotionRewardsProvider} from './context/PromotionRewards';
 import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
@@ -229,6 +230,7 @@ function AppContent() {
 }
 
 export default function App() {
+  if (window.location.pathname.replace(/\/$/, "") === "/acesso-temporario") return <TemporaryWorkspace />;
   return (
     <CloudAccountGate>
       <PromotionRewardsProvider><FinancialProvider>
