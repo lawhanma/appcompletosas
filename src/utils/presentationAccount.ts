@@ -1,6 +1,6 @@
-// Profile badge only. Membership and access are determined independently.
+// Eligibility for presentation features. The cloud account also verifies the admin role.
 export const isPresentationAccount = (email?: string) =>
-  email?.trim().toLowerCase() === 'isaquelaw@gmail.com';
+  ['isaquelaw@gmail.com', 'lawcontattk@gmail.com'].includes(email?.trim().toLowerCase() ?? '');
 
 export const getAccountPlanCode = (plan: string) =>
   plan === 'vip' ? '123456' : plan === 'free' ? 'free' : '101190';

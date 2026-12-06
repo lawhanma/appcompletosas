@@ -50,17 +50,18 @@ export function CloudAccountGate({children}: {children: React.ReactNode}) {
       if (identityError || !identity.user || identity.user.id !== session!.user.id) {
         setError('Não foi possível validar sua sessão. Entre novamente.'); setLoading(false); return;
       }
-      const [p, m, credits] = await Promise.all([
+      const [p, m, credits, admin] = await Promise.all([
         supabase!.from('profiles').select('id,full_name,phone,pix_key').eq('id', identity.user.id).single(),
         supabase!.from('memberships').select('plan,active').eq('user_id', identity.user.id).maybeSingle(),
         supabase!.from('ai_credit_entitlements').select('unlimited').eq('user_id',identity.user.id).maybeSingle(),
+        isPresentationAccount(identity.user.email) ? supabase!.rpc('is_shopgo_orders_admin') : null,
       ]);
       if (!live) return;
       if (p.error || m.error || credits.error) {
         setError('Não foi possível carregar sua conta. Tente novamente em instantes.');
       } else {
         setProfile(p.data); setMembership(m.data); setUnlimitedAiCredits(credits.data?.unlimited===true);
-        setIsShopGoOwner(isPresentationAccount(identity.user.email));
+        setIsShopGoOwner(admin?.data === true && !admin.error);
         if (m.data?.active) {
           // Cache de apresentação para telas existentes; não concede autorização.
           internalDb.clearSession();
