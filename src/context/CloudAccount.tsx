@@ -3,7 +3,6 @@ import type {Session} from '@supabase/supabase-js';
 import {supabase} from '../lib/supabase';
 import {internalDb} from '../utils/internalDb';
 import {AuthScreen} from '../components/AuthScreen';
-import {PurchaseCodeAccess} from '../components/PurchaseCodeAccess';
 import {getAccountPlanCode, isPresentationAccount} from '../utils/presentationAccount';
 
 export interface CloudProfile { id: string; full_name: string; phone: string; pix_key: string }
@@ -88,7 +87,6 @@ export function CloudAccountGate({children}: {children: React.ReactNode}) {
   };
   if (booting || (session && (loading || (profile?.id !== session.user.id && !error)))) return <Notice title="Carregando sua conta…" />;
   if (error) return <Notice title="Não foi possível conectar" text={error}>
-    <PurchaseCodeAccess />
     <button onClick={() => setRevision(v=>v+1)}>Tentar novamente</button>
     {session && <button onClick={signOut}>Sair da conta</button>}
   </Notice>;

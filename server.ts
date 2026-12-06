@@ -4,7 +4,6 @@ import path from "path";
 import type { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 import { GOOGLE_FLOW_URL } from "./src/utils/videoAccess.js";
-import { createTemporaryAccess } from "./temporary-access.js";
 
 dotenv.config({path: ['.env.local', '.env']});
 
@@ -12,7 +11,6 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 
 app.use(express.json());
-app.use("/api/temporary-access", createTemporaryAccess());
 
 // Verify identity and license on the server before allowing AI requests.
 app.use('/api/ai', async (req, res, next) => {
