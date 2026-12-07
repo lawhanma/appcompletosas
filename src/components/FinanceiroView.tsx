@@ -42,7 +42,7 @@ export const FinanceiroView:React.FC=()=>{
     </div>
   );
  }
- if((account?.membership.plan==='standard'||account?.membership.plan==='free')&&rewards){
+ if(account?.membership.active&&rewards){
   if(rewards.loading)return <p role="status" className="p-6 text-sm text-slate-500">Carregando financeiro…</p>;
   if(rewards.error)return <div role="alert" className="p-6 text-sm text-rose-700">{rewards.error}<button onClick={()=>{void rewards.reload();}} className="ml-2 underline">Tentar novamente</button></div>;
   if(rewards.wallet.enabled)return <PromotionFinancialPanel/>;
