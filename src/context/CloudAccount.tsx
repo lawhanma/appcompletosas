@@ -7,7 +7,7 @@ import {getAccountPlanCode, isPresentationAccount} from '../utils/presentationAc
 
 export interface CloudProfile { id: string; full_name: string; phone: string; pix_key: string }
 interface Membership { plan: 'free' | 'standard' | 'vip'; active: boolean }
-interface Account { isShopGoOwner: boolean; unlimitedAiCredits: boolean; profile: CloudProfile; membership: Membership; updateProfile: (value: CloudProfile) => void; signOut: () => Promise<void> }
+interface Account { email?: string; isShopGoOwner: boolean; unlimitedAiCredits: boolean; profile: CloudProfile; membership: Membership; updateProfile: (value: CloudProfile) => void; signOut: () => Promise<void> }
 const AccountContext = createContext<Account | null>(null);
 export const useCloudAccount = () => useContext(AccountContext);
 
@@ -107,7 +107,7 @@ export function CloudAccountGate({children}: {children: React.ReactNode}) {
     </form>
     <button onClick={signOut}>Sair da conta</button>
   </Notice>;
-  return <AccountContext.Provider value={{isShopGoOwner,unlimitedAiCredits,profile:profile!,membership,updateProfile:setProfile,signOut}}>
+  return <AccountContext.Provider value={{email:session.user.email,isShopGoOwner,unlimitedAiCredits,profile:profile!,membership,updateProfile:setProfile,signOut}}>
     <React.Fragment key={session.user.id}>{children}</React.Fragment>
   </AccountContext.Provider>;
 }
