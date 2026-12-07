@@ -141,22 +141,22 @@ export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: b
         <section aria-label="Oferta pronta" className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
           <h3 role="status" className="font-semibold text-slate-900">Oferta pronta para compartilhar</h3>
           {result.profile && <p className="text-sm text-slate-600">{result.profile}</p>}
-          <dl className="grid grid-cols-2 gap-2">
-            <div className="rounded-lg border border-emerald-100 bg-white px-3 py-2">
-              <dt className="text-xs font-medium text-slate-600">Comissão gerada</dt>
-              <dd className="mt-1 text-sm font-semibold tabular-nums text-emerald-800">{money.format(result.amount / 100)}</dd>
-            </div>
-            <div className="rounded-lg border border-emerald-100 bg-white px-3 py-2">
-              <dt className="text-xs font-medium text-slate-600">Cliques</dt>
-              <dd className="mt-1 text-sm text-slate-700">Sem medição</dd>
-            </div>
-          </dl>
           <textarea readOnly aria-label="Texto da oferta" rows={4} value={result.text} className="w-full resize-y rounded-lg border border-emerald-200 bg-white p-3 text-sm text-slate-800" />
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => void copy(result.text)} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-3 text-sm font-semibold text-white"><Copy className="size-4" aria-hidden="true" /> Copiar texto</button>
             <a href={`https://wa.me/?text=${encodeURIComponent(result.text)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-700 px-3 text-sm font-semibold text-emerald-800">Abrir WhatsApp <ExternalLink className="size-4" aria-hidden="true" /></a>
           </div>
           {copyStatus && <p role="status" className="text-sm text-slate-700">{copyStatus}</p>}
+          <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-5 text-slate-600">
+            <div className="flex gap-1">
+              <dt>Comissão gerada</dt>
+              <dd className="tabular-nums">{money.format(result.amount / 100)}</dd>
+            </div>
+            <div className="flex gap-1">
+              <dt>Cliques</dt>
+              <dd>Sem medição</dd>
+            </div>
+          </dl>
         </section>
       )}
     </div>
