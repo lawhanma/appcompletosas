@@ -1,50 +1,54 @@
-import React, {useEffect, useRef} from 'react';
-import {X, Sparkles, Infinity as InfinityIcon, Zap} from 'lucide-react';
+import { useEffect, useRef, type FC } from "react";
+import { createPortal } from "react-dom";
+import { Infinity as InfinityIcon, X, Zap } from "lucide-react";
 
-export const CREDIT_PLANS = [
-  {id: 'unlimited', name: 'Créditos ilimitados', price: '64,90', description: 'Divulgue sem limite de créditos.', env: 'VITE_CHECKOUT_CREDITS_UNLIMITED'},
-  {id: '35', name: '35 créditos', price: '34,90', description: 'Renove com 35 créditos para suas divulgações.', env: 'VITE_CHECKOUT_CREDITS_35'},
-] as const;
+export const UNLIMITED_CHECKOUT_URL = "https://app.cncheckout.com.br/checkout/13MSKFJ0SN6JMK?product=154264";
 
-export const UNLIMITED_CHECKOUT_URL='https://go.ironpayapp.com.br/1apinrpokb';
+export const CreditRenewalModal: FC<{ onClose: () => void }> = ({ onClose }) => {
+  const dialog = useRef<HTMLDialogElement>(null);
 
-export const CreditRenewalModal: React.FC<{onClose: () => void}> = ({onClose}) => {
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
-    return () => previous?.focus();
+    const element = dialog.current;
+    if (!element) return;
+    element.showModal();
+    return () => element.close();
   }, []);
-  return <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4" onClick={e => {if(e.target === e.currentTarget) onClose();}}>
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="credit-renewal-title" aria-describedby="credit-renewal-description"
-      onKeyDown={e => {
-        if(e.key === 'Escape') {e.stopPropagation(); onClose();}
-        if(e.key === 'Tab') {
-          const items = dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]');
-          if (!items?.length) return;
-          const first = items[0], last = items[items.length - 1];
-          if(e.shiftKey && document.activeElement === first) {e.preventDefault(); last.focus();}
-          else if(!e.shiftKey && document.activeElement === last) {e.preventDefault(); first.focus();}
-        }
-      }} className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 sm:p-8 shadow-2xl space-y-5">
-      <button ref={closeRef} onClick={onClose} aria-label="Fechar renovação de créditos" className="absolute top-4 right-4 p-2 rounded-lg text-slate-500 hover:bg-slate-100"><X className="w-5 h-5"/></button>
-      <div className="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center"><Sparkles className="w-6 h-6"/></div>
-      <div><h2 id="credit-renewal-title" className="text-2xl font-bold text-slate-900 pr-6">Renove seus créditos</h2>
-        <p id="credit-renewal-description" className="text-sm text-slate-600 mt-2">Seus créditos de divulgação acabaram. No momento, apenas os créditos ilimitados estão disponíveis.</p></div>
-      <div className="grid sm:grid-cols-2 gap-4">{CREDIT_PLANS.map(plan => {
-        const unlimited=plan.id==='unlimited';
-        return <div key={plan.id} className={`rounded-2xl border p-5 flex flex-col gap-3 ${plan.id === 'unlimited' ? 'border-orange-400 bg-orange-50' : 'border-slate-200 bg-white'}`}>
-          {plan.id === 'unlimited' ? <InfinityIcon className="text-orange-600 w-7 h-7"/> : <Zap className="text-orange-600 w-7 h-7"/>}
-          <h3 className="font-bold text-slate-900">{plan.name}</h3>
-          <p className={`text-3xl font-bold ${unlimited?'text-slate-900':'text-slate-400 line-through'}`}><span className="text-sm">R$ </span>{plan.price}</p>
-          <p className="text-xs text-slate-600 flex-1">{plan.description}</p>
-          {!unlimited&&<p className="text-xs font-medium text-slate-600">Indisponível. Apenas os créditos ilimitados estão disponíveis por R$ 64,90.</p>}
-          <a href={UNLIMITED_CHECKOUT_URL} target="_blank" rel="noopener noreferrer" className={`rounded-xl font-semibold text-sm px-3 py-3 text-center ${unlimited?'bg-orange-600 hover:bg-orange-700 text-white':'border border-slate-300 text-slate-700 hover:bg-slate-50'}`}>{unlimited?'Quero ilimitados':'Ir para ilimitados · R$ 64,90'}</a>
-        </div>;
-      })}</div>
-      <p className="text-xs text-slate-500">A seleção do plano não libera créditos. A renovação depende da confirmação do pagamento.</p>
-      <button onClick={onClose} className="w-full text-sm font-semibold text-slate-600 py-2">Agora não</button>
-    </div>
-  </div>;
+
+  const content = (
+    <dialog
+      ref={dialog}
+      aria-labelledby="credit-renewal-title"
+      aria-describedby="credit-renewal-description"
+      onCancel={event => { event.preventDefault(); event.stopPropagation(); onClose(); }}
+      onClick={event => { if (event.target === event.currentTarget) onClose(); }}
+      className="m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto rounded-2xl bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/65"
+    >
+      <section className="relative space-y-4 p-5">
+        <button type="button" aria-label="Fechar renovação de créditos" onClick={onClose} className="absolute right-2 top-2 grid size-10 place-items-center rounded-lg text-slate-500 hover:bg-slate-100">
+          <X className="size-5" aria-hidden="true" />
+        </button>
+        <header className="space-y-2 pr-7">
+          <h2 id="credit-renewal-title" className="text-xl font-bold tracking-tight">Renove seus créditos</h2>
+          <p id="credit-renewal-description" className="text-sm text-slate-600">Seus créditos de divulgação acabaram. No momento, apenas os créditos ilimitados estão disponíveis.</p>
+        </header>
+        <div className="space-y-2 rounded-xl border border-orange-400 bg-orange-50 p-4">
+          <InfinityIcon className="size-6 text-orange-600" aria-hidden="true" />
+          <h3 className="text-sm font-bold">Créditos ilimitados</h3>
+          <p className="text-2xl font-bold"><span className="text-xs">R$ </span>64,90</p>
+          <p className="text-xs text-slate-600">Divulgue sem limite de créditos.</p>
+          <a href={UNLIMITED_CHECKOUT_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center rounded-xl bg-orange-600 px-3 text-sm font-semibold text-white hover:bg-orange-700">Quero ilimitados</a>
+        </div>
+        <div className="space-y-2 rounded-xl border border-slate-200 p-4">
+          <Zap className="size-6 text-orange-600" aria-hidden="true" />
+          <h3 className="text-sm font-bold">35 créditos</h3>
+          <p className="text-2xl font-bold text-slate-500 line-through"><span className="text-xs">R$ </span>34,90</p>
+          <p className="text-xs text-slate-600">Renove com 35 créditos para suas divulgações.</p>
+          <p className="text-xs font-medium text-slate-700">Indisponível. Apenas os créditos ilimitados estão disponíveis por R$ 64,90.</p>
+          <a href={UNLIMITED_CHECKOUT_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center rounded-xl border border-slate-300 px-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50">Ir para ilimitados · R$ 64,90</a>
+        </div>
+        <p className="text-xs text-slate-600">Use o e-mail da sua conta no checkout. Os créditos são liberados após a equipe confirmar o pagamento.</p>
+      </section>
+    </dialog>
+  );
+  return typeof document === "undefined" ? content : createPortal(content, document.body);
 };

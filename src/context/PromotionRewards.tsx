@@ -1,7 +1,7 @@
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import {supabase} from '../lib/supabase';
 import {useCloudAccount} from './CloudAccount';
-export interface PromotionAward {id:string;amount_cents:number;available_at:string|null;completed_at:string}
+export interface PromotionAward {id:string;amount_cents:number;available_at:string|null;completed_at:string;credits_exhausted?:boolean}
 export interface PromotionItem extends PromotionAward {profile_id:string|null;profile_name:string;product:string}
 export interface PromotionWithdrawal {id:string;amount_cents:number;status:'requested'|'paid'|'rejected';created_at:string;paid_at:string|null}
 export interface PromotionWallet {enabled:boolean;earnings_by_period?:Record<string,number>;minimum_withdrawal_cents?:number;plan?:string;server_now:string;campaign_count:number;daily_campaign_count:number;earned_today_cents:number;pending_cents:number;available_cents:number;requested_cents:number;items:PromotionItem[];withdrawals:PromotionWithdrawal[]}

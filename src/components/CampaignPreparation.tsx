@@ -3,6 +3,7 @@ import { Loader2, Sparkles } from "lucide-react";
 import { AffiliateLinkField } from "./AffiliateLinkField";
 import { CampaignProfileField } from "./CampaignProfileField";
 import { CampaignProgress } from "./CampaignProgress";
+import { CreditRenewalModal } from "./CreditRenewalModal";
 import { useCloudAccount } from "../context/CloudAccount";
 import { useDailyMissions } from "../context/DailyMissions";
 import { usePromotionRewards } from "../context/PromotionRewards";
@@ -23,6 +24,7 @@ export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: b
   const [link, setLink] = useState("");
   const [linkError, setLinkError] = useState("");
   const [error, setError] = useState("");
+  const [renewalOpen, setRenewalOpen] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<CampaignResult | null>(null);
@@ -54,7 +56,7 @@ export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: b
     if (!live.current) return;
     if (cause instanceof Error && cause.message === "campaign_unavailable") {
       pending.current = null;
-      setError("Divulgação indisponível no momento.");
+      setRenewalOpen(true);
       return;
     }
     setError(pending.current ? "Não foi possível concluir. Clique em divulgação automática para tentar novamente." : "Não foi possível iniciar a divulgação. Tente novamente em instantes.");
@@ -73,6 +75,7 @@ export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: b
         } : null,
       });
       record("campaign", campaignId);
+      if (award.credits_exhausted) setRenewalOpen(true);
     } catch (cause) {
       reportFailure(cause);
     } finally {
@@ -153,6 +156,7 @@ export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: b
           </dl>
         </section>
       )}
+      {renewalOpen && <CreditRenewalModal onClose={() => setRenewalOpen(false)} />}
     </div>
   );
 };
