@@ -9,25 +9,25 @@ const channels = [
   { name: "X", logo: "/social/x.svg" },
 ];
 
-export function CampaignProgress({ progress, productName }: { progress: number; productName: string }) {
+export function CampaignProgress({ progress, productName, completed }: { progress: number; productName: string; completed: boolean }) {
   const activeIndex = Math.floor(progress * channels.length / 100);
   const channel = channels[activeIndex];
 
   return (
     <section aria-label="Preparação da divulgação" className="space-y-4 rounded-2xl border border-slate-800 bg-slate-950 p-4 text-white shadow-lg sm:p-5">
       <header className="flex items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-400/15 text-orange-300">
-          <LoaderCircle className="size-5 motion-safe:animate-spin" aria-hidden="true" />
+        <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${completed ? "bg-emerald-400/15 text-emerald-300" : "bg-orange-400/15 text-orange-300"}`}>
+          {completed ? <Check className="size-5" aria-hidden="true" /> : <LoaderCircle className="size-5 motion-safe:animate-spin" aria-hidden="true" />}
         </span>
         <div className="min-w-0">
           <h3 role="status" className="text-base font-semibold sm:text-lg">
-            {channel ? `Preparando publicação para ${channel.name}` : "Finalizando a preparação"}
+            {completed ? "Preparação concluída" : channel ? `Preparando publicação para ${channel.name}` : "Finalizando a preparação"}
           </h3>
           <p className="break-words text-sm text-slate-300">{productName}</p>
         </div>
       </header>
       <div role="progressbar" aria-label="Progresso da preparação" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1.5 overflow-hidden rounded-full bg-slate-800">
-        <div className="h-full rounded-full bg-orange-400 motion-safe:transition-[width] motion-safe:duration-300" style={{ width: `${progress}%` }} />
+        <div className={`h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300 ${completed ? "bg-emerald-400" : "bg-orange-400"}`} style={{ width: `${progress}%` }} />
       </div>
       <ol aria-label="Redes sociais" className="grid grid-cols-6 gap-1.5 sm:gap-2">
         {channels.map(({ name, logo }, index) => {

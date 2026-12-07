@@ -7,3 +7,16 @@ export function validateAffiliateLink(value: string): string | null {
     return link; // Preserve the affiliate's complete tracking URL.
   } catch {return null;}
 }
+
+export function validateShopeeProductLink(value: string): string | null {
+  const link = validateAffiliateLink(value);
+  if (!link) return null;
+
+  const { protocol, host, pathname } = new URL(link);
+  if (protocol !== "https:") return null;
+  if (["s.shopee.com.br", "shope.ee", "shp.ee"].includes(host)) {
+    return /^\/[a-z\d_-]+\/?$/i.test(pathname) ? link : null;
+  }
+  if (!["shopee.com.br", "www.shopee.com.br"].includes(host)) return null;
+  return /^\/product\/\d+\/\d+\/?$/.test(pathname) || /^\/[^/]+-i\.\d+\.\d+\/?$/.test(pathname) ? link : null;
+}

@@ -6,7 +6,7 @@ import { CampaignProgress } from "./CampaignProgress";
 import { useDailyMissions } from "../context/DailyMissions";
 import { usePromotionRewards } from "../context/PromotionRewards";
 import { useCampaignProfile } from "../hooks/useCampaignProfile";
-import { validateAffiliateLink } from "../utils/affiliateLink";
+import { validateShopeeProductLink } from "../utils/affiliateLink";
 import type { Product } from "../types";
 
 const campaignDurationMs = 64_000;
@@ -74,8 +74,8 @@ export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: b
 
   async function start() {
     if (locked.current || !rewards) return;
-    const validLink = validateAffiliateLink(link);
-    if (!validLink) { setLinkError("Cole um link de afiliado válido, começando com https:// ou http://."); return; }
+    const validLink = validateShopeeProductLink(link);
+    if (!validLink) { setLinkError("Cole o link do produto ou o link de afiliado gerado na Shopee."); return; }
     const profile = profilePicker.optionalProfile();
     if (profilePicker.fieldProps.value && !profile) return;
     locked.current = true;
@@ -127,8 +127,8 @@ export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: b
     <div className="space-y-4">
       <form noValidate onSubmit={event => { event.preventDefault(); void start(); }} className="space-y-3">
         <p className="text-sm text-slate-600">Prepare a oferta com seu link e escolha onde compartilhar.</p>
-        <CampaignProfileField {...profilePicker.fieldProps} disabled={busy || !!pending.current} />
-        <AffiliateLinkField value={link} onChange={value => { setLink(value); setLinkError(""); }} error={linkError} disabled={busy || !!pending.current} />
+        <CampaignProfileField {...profilePicker.fieldProps} onChange={value => { profilePicker.fieldProps.onChange(value); setResult(null); }} disabled={busy || !!pending.current} />
+        <AffiliateLinkField value={link} onChange={value => { setLink(value); setLinkError(""); setResult(null); }} error={linkError} disabled={busy || !!pending.current} />
         <button type="submit" disabled={busy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-600 px-4 text-sm font-semibold text-white hover:bg-orange-700 disabled:opacity-60">
           {busy ? <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" /> : <Sparkles className="size-4" aria-hidden="true" />}
           {busy ? "Preparando oferta…" : "Divulgação automática"}
@@ -136,7 +136,7 @@ export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: b
         {error && <p role="status" className="text-sm text-slate-700">{error}</p>}
       </form>
 
-      {progress !== null && <CampaignProgress progress={progress} productName={product.name} />}
+      {(progress !== null || result) && <CampaignProgress progress={progress ?? 100} completed={!!result} productName={product.name} />}
       {result && (
         <section aria-label="Oferta pronta" className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
           <h3 role="status" className="font-semibold text-slate-900">Oferta pronta para compartilhar</h3>
