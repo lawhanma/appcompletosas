@@ -1,53 +1,47 @@
-import { Check, ClipboardPen, Link2, Share2 } from "lucide-react";
+import { Check, LoaderCircle } from "lucide-react";
 
-const stages = [
-  { name: "Link", Icon: Link2, detail: "Conferindo o link de afiliado", color: "text-orange-300" },
-  { name: "Texto", Icon: ClipboardPen, detail: "Preparando o texto da oferta", color: "text-cyan-300" },
-  { name: "Compartilhamento", Icon: Share2, detail: "Montando as opções para compartilhar", color: "text-emerald-300" },
+const channels = [
+  { name: "Instagram", logo: "/social/instagram.svg" },
+  { name: "Facebook", logo: "/social/facebook.svg" },
+  { name: "WhatsApp", logo: "/social/whatsapp.svg" },
+  { name: "TikTok", logo: "/social/tiktok.svg" },
+  { name: "Kwai", logo: "/social/kwai.svg" },
+  { name: "X", logo: "/social/x.svg" },
 ];
 
 export function CampaignProgress({ progress, productName }: { progress: number; productName: string }) {
-  const active = Math.min(stages.length - 1, Math.floor(progress * stages.length / 100));
-  const ActiveIcon = stages[active].Icon;
+  const activeIndex = Math.floor(progress * channels.length / 100);
+  const channel = channels[activeIndex];
 
   return (
-    <section aria-label="Preparação da oferta" className="relative isolate space-y-4 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 p-4 text-white shadow-lg sm:p-5">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,#48271c_0%,transparent_60%)]" />
-      <header className="space-y-1.5">
-        <h3 className="text-lg font-semibold tracking-tight">Preparando divulgação</h3>
-        <p className="break-words text-sm text-slate-300">{productName}</p>
+    <section aria-label="Preparação da divulgação" className="space-y-4 rounded-2xl border border-slate-800 bg-slate-950 p-4 text-white shadow-lg sm:p-5">
+      <header className="flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-400/15 text-orange-300">
+          <LoaderCircle className="size-5 motion-safe:animate-spin" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <h3 role="status" className="text-base font-semibold sm:text-lg">
+            {channel ? `Preparando publicação para ${channel.name}` : "Finalizando a preparação"}
+          </h3>
+          <p className="break-words text-sm text-slate-300">{productName}</p>
+        </div>
       </header>
-      <div className="flex min-h-24 items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-3 sm:gap-4">
-        <div className="grid size-16 shrink-0 place-items-center rounded-full sm:size-20" style={{ background: `conic-gradient(#fb923c ${progress}%, #334155 0)` }} aria-hidden="true">
-          <div className="grid size-[calc(100%_-_6px)] place-items-center rounded-full bg-slate-950">
-            <span className="text-sm font-semibold tabular-nums sm:text-lg">{progress}%</span>
-          </div>
-        </div>
-        <div className="min-w-0 space-y-1">
-          <div className={`flex items-center gap-2 text-sm font-semibold ${stages[active].color}`}>
-            <ActiveIcon className="size-4 shrink-0 motion-safe:animate-pulse" aria-hidden="true" />
-            <span>{stages[active].name}</span>
-          </div>
-          <p role="status" className="text-sm text-slate-100">{stages[active].detail}</p>
-          <p className="text-xs text-slate-300">Etapa {active + 1} de {stages.length}</p>
-        </div>
+      <div role="progressbar" aria-label="Progresso da preparação" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1.5 overflow-hidden rounded-full bg-slate-800">
+        <div className="h-full rounded-full bg-orange-400 motion-safe:transition-[width] motion-safe:duration-300" style={{ width: `${progress}%` }} />
       </div>
-      <progress aria-label="Progresso da divulgação" max={100} value={progress} className="sr-only" />
-      <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-slate-800">
-        <div className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-300 motion-safe:transition-[width] motion-safe:duration-300" style={{ width: `${progress}%` }} />
-      </div>
-      <ul className="grid grid-cols-2 gap-2 min-[440px]:grid-cols-3">
-        {stages.map(({ name, Icon, color }, index) => (
-          <li key={name} aria-current={index === active ? "step" : undefined} className={`flex min-h-14 min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2 motion-safe:transition-colors ${index === active ? "border-orange-400/80 bg-orange-400/10" : "border-slate-700/80 bg-slate-900/85"}`}>
-            <Icon className={`size-4 shrink-0 ${color}`} aria-hidden="true" />
-            <div className="min-w-0 flex-1">
-              <p className="break-words text-xs font-semibold">{name}</p>
-              <p className="mt-0.5 text-[11px] text-slate-300">{index < active ? "Concluída" : index === active ? "Em andamento" : "Na fila"}</p>
-            </div>
-            {index < active && <Check className="size-4 shrink-0 text-emerald-300" aria-hidden="true" />}
-          </li>
-        ))}
-      </ul>
+      <ol aria-label="Redes sociais" className="grid grid-cols-6 gap-1.5 sm:gap-2">
+        {channels.map(({ name, logo }, index) => {
+          const current = index === activeIndex;
+          const done = index < activeIndex;
+          return (
+            <li key={name} title={name} aria-current={current ? "step" : undefined} className={`relative grid h-11 min-w-0 place-items-center rounded-xl border motion-safe:transition-colors ${current ? "border-orange-300 bg-orange-500 ring-2 ring-orange-400/30" : done ? "border-emerald-800 bg-emerald-950" : "border-slate-700 bg-slate-900"}`}>
+              <img src={logo} alt="" width={24} height={24} className="size-6 rounded-md bg-white p-1 object-contain" />
+              <span className="sr-only">{name} — {current ? "Em preparação" : done ? "Preparação concluída" : "Na fila"}</span>
+              {done && <Check className="absolute -right-0.5 -top-0.5 size-4 rounded-full bg-emerald-400 p-0.5 text-slate-950" aria-hidden="true" />}
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }
