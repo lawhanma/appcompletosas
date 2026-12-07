@@ -141,18 +141,19 @@ export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: b
           <h3 role="status" className="font-semibold text-slate-900">Resultado da divulgação</h3>
           <dl className="grid grid-cols-2 gap-3 text-sm text-slate-600">
             <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2">
-              <dt className="font-semibold text-emerald-900">Comissão gerada</dt>
+              <dt className="font-semibold text-emerald-900">{showTestMetrics ? "Comissão" : "Comissão gerada"}</dt>
               <dd className="text-lg font-bold tabular-nums text-emerald-800">{money.format(result.amount / 100)}</dd>
             </div>
             <div className="px-1">
-              <dt className="text-xs">{testMetrics ? "Cliques de teste" : "Cliques"}</dt>
+              <dt className="text-xs">Cliques</dt>
               <dd className="font-semibold tabular-nums">{testMetrics?.clicks ?? "—"}</dd>
             </div>
             <div className="px-1">
-              <dt className="text-xs">{testMetrics ? "Vendas de teste" : "Vendas"}</dt>
+              <dt className="text-xs">Vendas</dt>
               <dd className="font-semibold tabular-nums">{testMetrics?.sales ?? "—"}</dd>
             </div>
           </dl>
+          {testMetrics && <p className="text-xs text-slate-600">Cliques e vendas simulados.</p>}
         </section>
       )}
       {renewalOpen && <CreditRenewalModal onClose={() => setRenewalOpen(false)} />}
