@@ -20,6 +20,8 @@ interface GerarVideosIAViewProps {
   initialProduct?: Product | null;
 }
 
+const VIDEO_LOADING_MS = 40_000;
+
 export const GerarVideosIAView: React.FC<GerarVideosIAViewProps> = ({ 
   initialProduct = null 
 }) => {
@@ -65,6 +67,7 @@ export const GerarVideosIAView: React.FC<GerarVideosIAViewProps> = ({
     flowPrompt: string;
     flowPromptPortuguese: string;
     cameraMotion?: string;
+    influencerSummary?: string;
     aspectRatio?: string;
     lighting?: string;
     tips?: string;
@@ -113,6 +116,8 @@ export const GerarVideosIAView: React.FC<GerarVideosIAViewProps> = ({
     if (flowRequest.current) return;
     const controller = new AbortController();
     flowRequest.current = controller;
+    const animationEndsAt = performance.now() + VIDEO_LOADING_MS;
+    let resultReady = false;
     const deadline = window.setTimeout(() => controller.abort(), 20000);
     setFlowPromptResult(null);
     setFlowError("");
@@ -125,8 +130,8 @@ export const GerarVideosIAView: React.FC<GerarVideosIAViewProps> = ({
     const cancelled = new Promise<never>((_, reject) => {
       signal.addEventListener("abort", () => reject(signal.reason), { once: true });
     });
-    const step1 = setTimeout(() => { if (flowRequest.current === controller) setFlowGenerationStep(2); }, 500);
-    const step2 = setTimeout(() => { if (flowRequest.current === controller) setFlowGenerationStep(3); }, 1100);
+    const step1 = setTimeout(() => { if (flowRequest.current === controller) setFlowGenerationStep(2); }, VIDEO_LOADING_MS / 3);
+    const step2 = setTimeout(() => { if (flowRequest.current === controller) setFlowGenerationStep(3); }, VIDEO_LOADING_MS * 2 / 3);
 
     try {
       const res = await Promise.race([cancelled, apiFetch("/api/ai/generate-flow-prompt", {
@@ -161,6 +166,7 @@ export const GerarVideosIAView: React.FC<GerarVideosIAViewProps> = ({
       if (flowRequest.current !== controller) return;
       if (typeof data.flowPrompt === "string" && data.flowPrompt.trim()) {
         setFlowPromptResult(data);
+        resultReady = true;
       } else {
         throw new Error("No prompt in response");
       }
@@ -228,10 +234,24 @@ Legenda Sugerida: ${videoData.caption || "Link direto com desconto nos comentár
         tips: "Prompt gerado exatamente com a sua influencer, cabelo, tom de pele e formato de gravação escolhidos!",
         flowUrl: GOOGLE_FLOW_URL
       });
+      resultReady = true;
     } finally {
+      clearTimeout(deadline);
+      if (resultReady && flowRequest.current === controller) {
+        let finishAnimation: number | undefined;
+        const animation = new Promise<void>(resolve => {
+          finishAnimation = window.setTimeout(resolve, Math.max(0, animationEndsAt - performance.now()));
+        });
+        // A request timeout can still produce the local fallback, which gets the same animation.
+        if (signal.aborted) {
+          await animation;
+        } else {
+          await Promise.race([animation, cancelled]).catch(() => {});
+        }
+        window.clearTimeout(finishAnimation);
+      }
       clearTimeout(step1);
       clearTimeout(step2);
-      clearTimeout(deadline);
       if (flowRequest.current === controller) {
         flowRequest.current = null;
         setIsGeneratingFlowPrompt(false);
@@ -782,7 +802,7 @@ Legenda Sugerida: ${videoData.caption || "Link direto com desconto nos comentár
               {isGeneratingFlowPrompt ? (
                 <>
                   <Loader2 aria-hidden="true" className="size-4 stroke-[1.5] motion-safe:animate-spin" />
-                  <span>Carregando Prompt...</span>
+                  <span>Preparando vídeo com IA…</span>
                 </>
               ) : (
                 <>
@@ -818,7 +838,7 @@ Legenda Sugerida: ${videoData.caption || "Link direto com desconto nos comentár
                 <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                   <div 
                     className="h-full rounded-full bg-orange-500 motion-safe:transition-[width] motion-safe:duration-500"
-                    style={{ width: `${flowGenerationStep * 33.3}%` }}
+                    style={{ width: `${flowGenerationStep * 30}%` }}
                   />
                 </div>
               </div>
