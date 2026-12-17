@@ -112,7 +112,9 @@ export const PRODUCTS: Product[] = RAW_ALL_PRODUCTS.map((p) => ({
   shopeeUrl: getWorkingShopeeUrl(p)
 }));
 
-// November selection: public Shopee rankings highlight Bluetooth audio and Christmas lights. These are demand signals, not guarantees of sales.
+// December selection: the 12.12 listings still feature Christmas decor.
+// Public listing totals support adding the Mondial fan and 400-thread-count bedding.
+// These totals do not measure sales during the campaign.
 export const MINED_PRODUCTS: Product[] = [
   PRODUCTS_ELETRONICOS[0],
   PRODUCTS_COSMETICOS[0],
@@ -121,12 +123,12 @@ export const MINED_PRODUCTS: Product[] = [
   PRODUCTS_SAZONAIS[0],
   PRODUCTS_COSMETICOS[1],
   PRODUCTS_COSMETICOS[2],
-  PRODUCTS_COZINHA[2],
+  PRODUCTS.find(product => product.id === "shopee-359168917-20999203046") ?? PRODUCTS_COZINHA[2],
   PRODUCTS_BRINQUEDOS[4],
   PRODUCTS_ELETRONICOS[5],
   PRODUCTS_CASA_JARDIM[3],
   PRODUCTS_UTILIDADES[4],
-  PRODUCTS_COZINHA[7],
+  PRODUCTS.find(product => product.id === "shopee-313660590-22893738408") ?? PRODUCTS_COZINHA[7],
   PRODUCTS_BRINQUEDOS[0],
 ].map((product, index) => ({
   ...product,
