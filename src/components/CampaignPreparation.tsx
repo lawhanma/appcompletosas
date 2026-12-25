@@ -13,7 +13,7 @@ import type { Product } from "../types";
 
 const campaignDurationMs = 64_000;
 const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-type CampaignResult = { amount: number; testMetrics: { clicks: number; sales: number } | null };
+type CampaignResult = { amount: number; testMetrics: { balanceCents: number; clicks: number; sales: number } | null };
 
 export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: boolean) => void }> = ({ product, onBusyChange }) => {
   const account = useCloudAccount();
@@ -70,6 +70,7 @@ export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: b
       setResult({
         amount: award.amount_cents,
         testMetrics: showTestMetrics ? {
+          balanceCents: 4500 + Math.floor(Math.random() * 2501),
           clicks: 5 + Math.floor(Math.random() * 18),
           sales: 1 + Math.floor(Math.random() * 4),
         } : null,
@@ -125,6 +126,7 @@ export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: b
   const testMetrics = showTestMetrics ? result?.testMetrics : null;
   return (
     <div className="space-y-4">
+      {testMetrics && <p className="text-xs leading-4 text-slate-600 group-data-[campaign-page]:min-[1620px]:absolute group-data-[campaign-page]:min-[1620px]:top-1 group-data-[campaign-page]:min-[1620px]:right-full group-data-[campaign-page]:min-[1620px]:mr-3 group-data-[campaign-page]:min-[1620px]:w-36">Cliques e vendas simulados.</p>}
       <form noValidate onSubmit={event => { event.preventDefault(); void start(); }} className="space-y-3">
         <CampaignProfileField {...profilePicker.fieldProps} onChange={value => { profilePicker.fieldProps.onChange(value); setResult(null); }} disabled={busy || !!pending.current} />
         <AffiliateLinkField allowAnySite value={link} onChange={value => { setLink(value); setLinkError(""); setResult(null); }} error={linkError} disabled={busy || !!pending.current} />
@@ -141,8 +143,8 @@ export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: b
           <h3 role="status" className="font-semibold text-slate-900">Resultado da divulgação</h3>
           <dl className="grid grid-cols-2 gap-3 text-sm text-slate-600">
             <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2">
-              <dt className="font-semibold text-emerald-900">{showTestMetrics ? "Comissão" : "Comissão gerada"}</dt>
-              <dd className="text-lg font-bold tabular-nums text-emerald-800">{money.format(result.amount / 100)}</dd>
+              <dt className="font-semibold text-emerald-900">{testMetrics ? "Comissão simulada" : "Comissão gerada"}</dt>
+              <dd className="text-lg font-bold tabular-nums text-emerald-800">{money.format((testMetrics?.balanceCents ?? result.amount) / 100)}</dd>
             </div>
             <div className="px-1">
               <dt className="text-xs">Cliques</dt>
@@ -153,7 +155,7 @@ export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: b
               <dd className="font-semibold tabular-nums">{testMetrics?.sales ?? "—"}</dd>
             </div>
           </dl>
-          {testMetrics && <p className="text-xs text-slate-600">Cliques e vendas simulados.</p>}
+
         </section>
       )}
       {renewalOpen && <CreditRenewalModal onClose={() => setRenewalOpen(false)} />}
