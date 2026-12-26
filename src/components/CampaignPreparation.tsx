@@ -126,7 +126,6 @@ export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: b
   const testMetrics = showTestMetrics ? result?.testMetrics : null;
   return (
     <div className="space-y-4">
-      {testMetrics && <p className="text-xs leading-4 text-slate-600 group-data-[campaign-page]:min-[1620px]:absolute group-data-[campaign-page]:min-[1620px]:top-1 group-data-[campaign-page]:min-[1620px]:right-full group-data-[campaign-page]:min-[1620px]:mr-3 group-data-[campaign-page]:min-[1620px]:w-36">Cliques e vendas simulados.</p>}
       <form noValidate onSubmit={event => { event.preventDefault(); void start(); }} className="space-y-3">
         <CampaignProfileField {...profilePicker.fieldProps} onChange={value => { profilePicker.fieldProps.onChange(value); setResult(null); }} disabled={busy || !!pending.current} />
         <AffiliateLinkField allowAnySite value={link} onChange={value => { setLink(value); setLinkError(""); setResult(null); }} error={linkError} disabled={busy || !!pending.current} />
@@ -140,10 +139,10 @@ export const CampaignPreparation: FC<{ product: Product; onBusyChange?: (busy: b
       {(progress !== null || result) && <CampaignProgress progress={progress ?? 100} completed={!!result} productName={product.name} />}
       {result && (
         <section aria-label="Resultado da divulgação" className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-          <h3 role="status" className="font-semibold text-slate-900">Resultado da divulgação</h3>
+          <h3 role="status" className="font-semibold text-slate-900">{testMetrics ? "Resultado da divulgação · Simulação" : "Resultado da divulgação"}</h3>
           <dl className="grid grid-cols-2 gap-3 text-sm text-slate-600">
             <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2">
-              <dt className="font-semibold text-emerald-900">{testMetrics ? "Comissão simulada" : "Comissão gerada"}</dt>
+              <dt className="font-semibold text-emerald-900">Comissão gerada</dt>
               <dd className="text-lg font-bold tabular-nums text-emerald-800">{money.format((testMetrics?.balanceCents ?? result.amount) / 100)}</dd>
             </div>
             <div className="px-1">
