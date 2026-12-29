@@ -77,7 +77,7 @@ export const CatalogoView: React.FC<CatalogoViewProps> = ({
   const handleCompleteMining = useCallback(() => {
     setIsMiningScanning(false);
     setIsMiningMode(true);
-    setSelectedNiche("Black Friday");
+    setSelectedNiche("de verão");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
@@ -123,7 +123,7 @@ export const CatalogoView: React.FC<CatalogoViewProps> = ({
               className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs shadow-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
             >
               <Flame className="w-3.5 h-3.5 text-orange-400" />
-              <span>Black Friday</span>
+              <span>Verão</span>
               <span className="bg-white/20 text-white text-[10px] font-mono-code font-semibold px-1.5 py-0.2 rounded">
                 TOP {MINED_PRODUCTS.length}
               </span>
@@ -131,7 +131,7 @@ export const CatalogoView: React.FC<CatalogoViewProps> = ({
           </div>
 
           <button onClick={handleOpenMiningMode} className="w-full rounded-2xl bg-[#121212] border border-orange-500/20 p-6 sm:p-8 text-left text-white flex items-center justify-between gap-4 group">
-            <div><span className="text-[10px] uppercase tracking-[0.22em] text-orange-400 font-semibold">Seleção especial {BRAND_NAME}</span><h2 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight">BLACK <span className="text-orange-400">FRIDAY</span></h2><p className="mt-3 text-sm text-slate-300">Encontre seu próximo produto para divulgar.</p></div>
+            <div><span className="text-[10px] uppercase tracking-[0.22em] text-orange-400 font-semibold">Seleção especial {BRAND_NAME}</span><h2 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight">SELEÇÃO <span className="text-orange-400">VERÃO</span></h2><p className="mt-3 text-sm text-slate-300">Encontre seu próximo produto para divulgar.</p></div>
             <ArrowRight className="h-7 w-7 text-orange-400 shrink-0 group-hover:translate-x-1 transition-transform" />
           </button>
           {/* Supplier Cards List */}
@@ -242,7 +242,7 @@ export const CatalogoView: React.FC<CatalogoViewProps> = ({
                   {isMiningMode ? (
                     <>
                       <Flame className="w-4 h-4 text-[#EE4D2D]" />
-                      <span>Seleção Black Friday</span>
+                      <span>Seleção de verão</span>
                     </>
                   ) : (
                     <span>Catálogo Shopee: {selectedNiche || "Todos os Produtos"}</span>
@@ -273,7 +273,7 @@ export const CatalogoView: React.FC<CatalogoViewProps> = ({
                 }`}
               >
                 <Flame className="w-3.5 h-3.5 text-orange-500" />
-                <span>Black Friday</span>
+                <span>Verão</span>
                 <span className={`text-[10px] px-1.5 py-0.2 rounded font-semibold ${
                   isMiningMode ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
                 }`}>
@@ -301,7 +301,7 @@ export const CatalogoView: React.FC<CatalogoViewProps> = ({
               <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-7">
                 <div className="max-w-xl">
                   <span className="text-[10px] font-semibold tracking-[0.24em] uppercase text-orange-400">{BRAND_NAME} / Seleção especial</span>
-                  <h3 className="mt-3 text-4xl sm:text-5xl font-black tracking-tight leading-none">BLACK <span className="text-orange-400">FRIDAY</span></h3>
+                  <h3 className="mt-3 text-4xl sm:text-5xl font-black tracking-tight leading-none">SELEÇÃO <span className="text-orange-400">VERÃO</span></h3>
                   <p className="mt-4 text-sm text-slate-300 leading-relaxed">Produtos em destaque. Sua próxima campanha começa aqui.</p>
                   <p className="mt-2 text-xs text-slate-400">Escolha um produto, prepare seu vídeo e divulgue com seu link de afiliado.</p>
                 </div>

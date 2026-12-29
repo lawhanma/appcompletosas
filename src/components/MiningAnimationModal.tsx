@@ -21,10 +21,10 @@ interface MiningAnimationModalProps {
 }
 
 const PHASES = [
-  { at: 12, label: "Abrindo a seleção especial Black Friday..." },
+  { at: 12, label: "Abrindo a seleção especial de verão..." },
   { at: 28, label: "Organizando os produtos do catálogo..." },
   { at: 48, label: "Preparando fotos e detalhes dos produtos..." },
-  { at: 72, label: "Montando sua vitrine de Black Friday..." },
+  { at: 72, label: "Montando sua vitrine de verão..." },
   { at: 90, label: "Finalizando a apresentação da seleção..." },
   { at: 100, label: `Seleção pronta! ${MINED_PRODUCTS.length} produtos para explorar.` }
 ];
@@ -109,7 +109,7 @@ export const MiningAnimationModal: React.FC<MiningAnimationModalProps> = ({
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-500"></span>
             </span>
             <span className="text-[11px] font-mono-code font-bold uppercase tracking-widest text-orange-400">
-              {BRAND_NAME.toUpperCase()} • SELEÇÃO BLACK FRIDAY
+              {BRAND_NAME.toUpperCase()} • SELEÇÃO VERÃO
             </span>
           </div>
 
@@ -258,7 +258,7 @@ export const MiningAnimationModal: React.FC<MiningAnimationModalProps> = ({
               className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 animate-in zoom-in-95 cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>Ver os {MINED_PRODUCTS.length} produtos Black Friday</span>
+              <span>Ver os {MINED_PRODUCTS.length} produtos da seleção</span>
             </button>
           </div>
         )}

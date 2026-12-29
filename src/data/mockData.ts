@@ -112,15 +112,11 @@ export const PRODUCTS: Product[] = RAW_ALL_PRODUCTS.map((p) => ({
   shopeeUrl: getWorkingShopeeUrl(p)
 }));
 
-// December selection: the 12.12 listings still feature Christmas decor.
-// Public listing totals support adding the Mondial fan and 400-thread-count bedding.
-// These totals do not measure sales during the campaign.
 export const MINED_PRODUCTS: Product[] = [
   PRODUCTS_ELETRONICOS[0],
   PRODUCTS_COSMETICOS[0],
   PRODUCTS_ELETRONICOS[1],
-  PRODUCTS_SAZONAIS[1],
-  PRODUCTS_SAZONAIS[0],
+  ...PRODUCTS.filter(product => ["shopee-275158536-52804055938", "shopee-717396632-20997608223"].includes(product.id)),
   PRODUCTS_COSMETICOS[1],
   PRODUCTS_COSMETICOS[2],
   PRODUCTS.find(product => product.id === "shopee-359168917-20999203046") ?? PRODUCTS_COZINHA[2],
@@ -133,7 +129,7 @@ export const MINED_PRODUCTS: Product[] = [
 ].map((product, index) => ({
   ...product,
   shopeeUrl: getWorkingShopeeUrl(product),
-  rankBadge: `#${index + 1} BLACK FRIDAY`,
+  rankBadge: `#${index + 1} VERÃO`,
 }));
 
 export const NICHES = [
